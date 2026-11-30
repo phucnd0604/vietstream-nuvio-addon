@@ -18,7 +18,8 @@ const CTORS = {
   phim4k: 'Phim4kProvider',
   tophim: 'TophimProvider',
   k20: 'K20Provider',
-  xem20: 'Xem20Provider'
+  xem20: 'Xem20Provider',
+  chanxop: 'ChanxopProvider'
 };
 
 const providers = {};
@@ -85,10 +86,14 @@ function wrapProxy(stream, baseUrl) {
 }
 
 function dedupe(streams) {
+  // Khử trùng trong CÙNG một provider; giữ nguyên khi hai provider trỏ cùng URL
+  // (vd Chanxop · KKPhim và KKphim cùng một file CDN) — trùng lặp giữa các nguồn là chủ ý.
   const seen = new Set();
   return streams.filter((s) => {
-    const k = s.url || s.externalUrl;
-    if (!k || seen.has(k)) return false;
+    const url = s.url || s.externalUrl;
+    if (!url) return false;
+    const k = `${s._providerId || '?'}|${url}`;
+    if (seen.has(k)) return false;
     seen.add(k);
     return true;
   });

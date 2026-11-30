@@ -81,6 +81,21 @@ const PROVIDERS = {
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('k20') : true,
     proxy: false
   },
+  chanxop: {
+    id: 'chanxop',
+    name: 'Chanxop',
+    prefix: 'cx_',
+    apiUrl: process.env.CHANXOP_API_URL || 'https://movie.chanxop.uk',
+    referer: 'https://movie.chanxop.uk/',
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('chanxop') : true,
+    proxy: false,
+    // Chỉ giữ nguồn con trả được m3u8; xem src/providers/chanxop.js
+    sources: [
+      { id: 'kkphim', label: 'KKPhim' },
+      { id: 'rophim', label: 'Rophim' },
+      { id: 'motchilltv', label: 'Motchill' }
+    ]
+  },
   xem20: {
     id: 'xem20',
     name: 'Xem20',
