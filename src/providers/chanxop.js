@@ -71,16 +71,18 @@ class ChanxopProvider extends BaseProvider {
 
   async searchSource(sourceId, q) {
     if (!q) return [];
+    // Không cache kết quả rỗng: một lần lỗi mạng/cold start mà cache [] sẽ khoá 10 phút.
     return cached(`cx:search:${sourceId}:${q}`, 10 * 60 * 1000, async () => {
       const data = await this.apiGet(`/api/search?q=${encodeURIComponent(q)}`, sourceId);
       const recs = (data && data.Records) || [];
-      return recs.map((r) => ({
+      const mapped = recs.map((r) => ({
         slug: String(r.Link || '').split('/phim/')[1] || '',
         name: r.Name,
         originalName: r.OtherName,
         year: r.Year,
         sourceId
       })).filter((x) => x.slug);
+      return mapped.length ? mapped : null; // null -> cached() không lưu
     }) || [];
   }
 
