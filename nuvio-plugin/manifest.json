@@ -1,21 +1,51 @@
 {
   "name": "VietStream — Phim Việt",
-  "version": "1.0.0",
-  "description": "Plugin nguồn phim Việt cho Nuvio: KKphim, OPhim, NguonC, Phim4K, VnStream — Vietsub, Lồng tiếng, Thuyết minh. Stream m3u8 trực tiếp.",
+  "version": "1.2.0",
+  "description": "Plugin nguồn phim Việt cho Nuvio: Chanxop (KKphim · Rophim · Motchill) và VietStream (Phim4K) — chỉ trả stream m3u8 trực tiếp, không mở URL ngoài.",
   "author": "henryhnguy",
   "scrapers": [
     {
-      "id": "vietstream",
-      "name": "VietStream (KKphim · Tophim/Motchill · NguonC · Phim4K · VnStream)",
-      "description": "Tổng hợp stream m3u8 từ các nguồn phim Việt Nam: KKphim (phimapi.com), Tophim — nhà Motchill/PhimMoi (tophim.top), NguonC (phim.nguonc.com), Phim4K (vsmov.com), VnStream (cobephim.biz). Hỗ trợ Vietsub, Lồng tiếng, Thuyết minh. Nguồn nào chết tự bỏ qua.",
+      "id": "chanxop",
+      "name": "Chanxop (KKphim · Rophim · Motchill)",
+      "description": "Aggregator movie.chanxop.uk — mỗi nguồn con hiện thành một nhãn riêng: Chanxop · KKPhim, Chanxop · Rophim, Chanxop · Motchill. Chỉ trả link HLS (.m3u8) phát trực tiếp; nguồn chỉ có embed (StreamC) bị bỏ qua.",
       "version": "1.0.0",
       "author": "henryhnguy",
-      "supportedTypes": ["movie", "tv"],
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/chanxop.js",
+      "enabled": true,
+      "logo": "https://raw.githubusercontent.com/henryhnguy/vietstream-nuvio-addon/main/nuvio-plugin/logo.svg",
+      "contentLanguage": [
+        "vi"
+      ],
+      "formats": [
+        "hls"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": true
+    },
+    {
+      "id": "vietstream",
+      "name": "VietStream (KKphim · Tophim/Motchill · NguonC · Phim4K · VnStream · OPhim)",
+      "description": "6 nguồn cũ giữ nguyên: KKphim (phimapi.com), Tophim — nhà Motchill/PhimMoi (tophim.top), NguonC (phim.nguonc.com), Phim4K (vsmov.com), VnStream (cobephim.biz), OPhim (ophim.live). Hỗ trợ Vietsub, Lồng tiếng, Thuyết minh. Nguồn nào chết tự bỏ qua.",
+      "version": "1.0.0",
+      "author": "henryhnguy",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
       "filename": "providers/vietstream.js",
       "enabled": true,
       "logo": "https://raw.githubusercontent.com/henryhnguy/vietstream-nuvio-addon/main/nuvio-plugin/logo.svg",
-      "contentLanguage": ["vi"],
-      "formats": ["hls"],
+      "contentLanguage": [
+        "vi"
+      ],
+      "formats": [
+        "hls"
+      ],
       "limited": false,
       "disabledPlatforms": [],
       "supportsExternalPlayer": true

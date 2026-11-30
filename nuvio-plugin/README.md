@@ -6,12 +6,25 @@ không cần server riêng:
 
 | Nguồn | API | Ghi chú |
 |---|---|---|
+| **Chanxop** (aggregator) | `movie.chanxop.uk` | Gộp nhiều nguồn; mỗi nguồn con hiện thành **một nhãn riêng**: `Chanxop · KKPhim`, `Chanxop · Rophim`, `Chanxop · Motchill`. Chọn nguồn bằng `movie-source`. |
 | KKphim | `phimapi.com` | m3u8 trực tiếp, Vietsub / Lồng tiếng / Thuyết minh |
 | Tophim (Motchill) | `tophim.top` | Nhà Motchill/PhimMoi còn sống; slug theo TMDB ID nên tra cực nhanh |
 | NguonC | `phim.nguonc.com/api` | m3u8 trực tiếp hoặc tự giải mã link StreamC |
 | Phim4K | `vsmov.com/api` | tự giải mã embed → `master.m3u8` |
 | OPhim | `ophim.live` (đổi được) | domain chết sẽ tự bỏ qua |
 | VnStream | cobephim.biz | scrape trang xem phim |
+
+> 🎯 **Chanxop chỉ trả m3u8:** riêng scraper `chanxop`, chỉ link HLS (`.m3u8`) phát trực tiếp được đưa
+> ra; nguồn con nào chỉ có embed (StreamC, iframe…) bị bỏ qua hoàn toàn.
+
+> ℹ️ **Chanxop — 3 nguồn con đang dùng:** `kkphim` (m3u8 có sẵn trong `FullLink`), `rophim` (m3u8 qua
+> `/api/play/get`), `motchilltv` (m3u8 qua proxy `/api/motchilltv/hls/…`). Ba nguồn còn lại bị loại vì
+> không có m3u8: `nguonc` (chỉ StreamC embed), `cobephim` (không giải được link), `yanhh3d` (`FullLink`
+> là đường dẫn trang, không phải stream).
+
+> ℹ️ **Hai scraper độc lập:** `chanxop` (mới, file `providers/chanxop.js`) và `vietstream` (giữ nguyên
+> 6 nguồn cũ, **không sửa một dòng nào**). Vì Chanxop cũng phủ KKphim, cùng một phim có thể hiện cả
+> `VietStream · KKPhim` và `Chanxop · KKPhim` — trùng lặp là chủ ý; muốn gọn thì tắt bớt một scraper.
 
 > ℹ️ Motchill/PhimVui cũ đã chết domain (đã kiểm tra) — Tophim là nhánh còn sống của cùng hệ nhà.
 > Khi Motchill ra domain mới cùng CMS: sửa biến `site` trong hàm `tophimStreams()`.
