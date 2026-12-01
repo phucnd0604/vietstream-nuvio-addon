@@ -89,10 +89,8 @@ const PROVIDERS = {
     referer: 'https://movie.chanxop.uk/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('chanxop') : true,
     proxy: false,
-    // Chỉ giữ nguồn con trả được m3u8; xem src/providers/chanxop.js
+    // Chỉ dùng nguồn con motchilltv; xem src/providers/chanxop.js
     sources: [
-      { id: 'kkphim', label: 'KKPhim' },
-      { id: 'rophim', label: 'Rophim' },
       { id: 'motchilltv', label: 'Motchill' }
     ]
   },

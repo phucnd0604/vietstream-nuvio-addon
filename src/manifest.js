@@ -33,14 +33,14 @@ const CATALOG_DEFS = {
     { type: 'movie', id: 'k20-movie', name: 'Phim lẻ đa nguồn (K20)' },
     { type: 'series', id: 'k20-series', name: 'Phim bộ đa nguồn (K20)' }
   ],
-  // Chanxop: id dạng chanxop-<nguồn con>__<section>, xem normSection() trong provider
+  // Chanxop: chỉ nguồn motchilltv. id = chanxop-<nguồn>__<section key của /api/moviehomepage>
   chanxop: [
-    { type: 'movie', id: 'chanxop-kkphim__phim-moi-cap-nhat', name: 'Mới cập nhật (Chanxop · KKPhim)' },
-    { type: 'movie', id: 'chanxop-kkphim__phim-le', name: 'Phim lẻ (Chanxop · KKPhim)' },
-    { type: 'movie', id: 'chanxop-kkphim__phim-chieu-rap', name: 'Chiếu rạp (Chanxop · KKPhim)' },
-    { type: 'movie', id: 'chanxop-rophim__phim-hot', name: 'Phim hot (Chanxop · Rophim)' },
-    { type: 'movie', id: 'chanxop-motchilltv__phim-moi-cap-nhat', name: 'Mới cập nhật (Chanxop · Motchill)' },
-    { type: 'series', id: 'chanxop-motchilltv__phim-bo', name: 'Phim bộ (Chanxop · Motchill)' }
+    { type: 'movie', id: 'chanxop-motchilltv__new', name: 'Mới cập nhật (Motchill)' },
+    { type: 'series', id: 'chanxop-motchilltv__series', name: 'Phim bộ mới (Motchill)' },
+    { type: 'movie', id: 'chanxop-motchilltv__single', name: 'Phim lẻ mới (Motchill)' },
+    { type: 'series', id: 'chanxop-motchilltv__hoathinh', name: 'Hoạt hình (Motchill)' },
+    { type: 'movie', id: 'chanxop-motchilltv__cinema', name: 'Phim chiếu rạp (Motchill)' },
+    { type: 'movie', id: 'chanxop-motchilltv__trending', name: 'Trending 7 ngày (Motchill)' }
   ]
 };
 

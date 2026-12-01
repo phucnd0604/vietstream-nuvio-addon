@@ -117,9 +117,10 @@ class ChanxopProvider extends BaseProvider {
     if (!section) return [];
     const products = section.Products || [];
     const skip = parseInt(extra.skip, 10) || 0;
+    const seriesSection = ['series', 'hoathinh'].includes(normSection(section.Key));
     return products.slice(skip, skip + 24).map((p) => ({
       id: `${this.prefix}${sourceId}__${String(p.Link || '').split('/phim/')[1] || ''}`,
-      type: 'movie',
+      type: p.item_type === 'series' || (p.item_type === undefined && seriesSection) ? 'series' : 'movie',
       name: p.Name,
       poster: p.Avatar,
       posterShape: 'poster',

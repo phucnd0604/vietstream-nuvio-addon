@@ -6,9 +6,9 @@
   "scrapers": [
     {
       "id": "chanxop",
-      "name": "Chanxop (KKphim · Rophim · Motchill)",
-      "description": "Aggregator movie.chanxop.uk — mỗi nguồn con hiện thành một nhãn riêng: Chanxop · KKPhim, Chanxop · Rophim, Chanxop · Motchill. Chỉ trả link HLS (.m3u8) phát trực tiếp; nguồn chỉ có embed (StreamC) bị bỏ qua.",
-      "version": "1.0.0",
+      "name": "Chanxop (Motchill)",
+      "description": "Aggregator movie.chanxop.uk — chỉ dùng nguồn con motchilltv, nhãn stream \"Chanxop · Motchill\". Chỉ trả link HLS (.m3u8) phát trực tiếp qua proxy /api/motchilltv/hls/...",
+      "version": "1.1.0",
       "author": "henryhnguy",
       "supportedTypes": [
         "movie",

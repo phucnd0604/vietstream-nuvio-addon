@@ -16,15 +16,9 @@ var UA =
 var CHANXOP_BASE = 'https://movie.chanxop.uk';
 var CHANXOP_REFERER = CHANXOP_BASE + '/';
 
-// Chỉ giữ nguồn trả được m3u8 trực tiếp (đã kiểm tra thực tế):
-//   kkphim     -> m3u8 có sẵn trong FullLink
-//   rophim     -> m3u8 qua /api/play/get (IsFrame:false)
-//   motchilltv -> m3u8 qua proxy /api/motchilltv/hls/...
-// Loại bỏ: nguonc (chỉ StreamC embed), cobephim (không giải được link),
-//          yanhh3d (FullLink là đường dẫn trang, không phải stream).
+// Chỉ dùng nguồn con motchilltv (m3u8 qua proxy /api/motchilltv/hls/...).
+// Đã bỏ kkphim/rophim và các nguồn chỉ trả embed (nguonc, cobephim, yanhh3d).
 var CHANXOP_SOURCES = [
-  { id: 'kkphim', label: 'KKPhim' },
-  { id: 'rophim', label: 'Rophim' },
   { id: 'motchilltv', label: 'Motchill' }
 ];
 
