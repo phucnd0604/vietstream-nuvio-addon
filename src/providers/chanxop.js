@@ -80,6 +80,9 @@ class ChanxopProvider extends BaseProvider {
         name: r.Name,
         originalName: r.OtherName,
         year: r.Year,
+        poster: r.Avatar,
+        background: r.Banner || r.Avatar,
+        quality: r.Quanlity,
         sourceId
       })).filter((x) => x.slug);
       return mapped.length ? mapped : null; // null -> cached() không lưu
