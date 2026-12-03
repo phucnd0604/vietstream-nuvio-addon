@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Ping Render addon
         env:
-          URL: https://vietstream-addon.onrender.com/manifest.json
+          URL: https://vietstream-addon-47g0.onrender.com/manifest.json
         run: |
           set -u
           for attempt in 1 2 3; do
