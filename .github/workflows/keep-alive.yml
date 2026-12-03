@@ -1,0 +1,36 @@
+# Giữ service Render free thức: Render cho web service ngủ sau ~15 phút không có request.
+# GitHub Actions gọi /manifest.json (nhẹ, không gọi nguồn phim nào) mỗi 15 phút.
+# Lưu ý: schedule của GitHub có thể trễ vài phút; nếu thấy service vẫn ngủ, đổi '*/15' thành '*/10'.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping Render addon
+        env:
+          URL: https://vietstream-addon.onrender.com/manifest.json
+        run: |
+          set -u
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 "$URL" || echo 000)
+            echo "attempt $attempt -> HTTP $code"
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "Không ping được $URL sau 3 lần thử" >&2
+          exit 1
