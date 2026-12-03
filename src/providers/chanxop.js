@@ -140,12 +140,34 @@ class ChanxopProvider extends BaseProvider {
       const d = await this.apiGet(`/api/movie/${encodeURIComponent(slug)}`, sourceId);
       if (!d || !d.movie) return null;
       const groups = d.serverGroups || [];
-      let total = 0;
-      groups.forEach((g) => { total += (g.Episodes || []).length; });
+      const perServer = groups.map((g) => (g.Episodes || []).length);
+      const maxPerServer = perServer.length ? Math.max(...perServer) : 0;
+      const total = perServer.reduce((sum, n) => sum + n, 0);
       if (total > MAX_EPISODES) {
         console.warn(`[chanxop] bỏ qua ${slug}: ${total} tập`);
         return null;
       }
+
+      // API không trả loại phim. Phim lẻ chỉ có 1 tập "Full"; phim bộ có nhiều tập.
+      // EpisodesTotal có thể lớn hơn số tập đang có (phim đang chiếu) nên lấy max
+      // giữa số khai báo và số tập của server nhiều tập nhất. Cộng dồn các server
+      // thì không dùng được: phim lẻ nhiều server vẫn là 1 tập mỗi server.
+      const declaredEpisodes = parseInt(d.movie.EpisodesTotal, 10) || 0;
+      const isSeries = declaredEpisodes > 1 || maxPerServer > 1;
+      const servers = groups.map((g) => ({
+        serverName: g.ServerName || 'Vietsub',
+        items: (g.Episodes || []).map((e) => {
+          const parts = parseFullLink(e.FullLink);
+          return {
+            name: e.EpisodeNumber || e.Name || '',
+            slug: e.EpisodeNumber || e.Name || '',
+            fullLink: e.FullLink,
+            m3u8: parts.m3u8,
+            embed: parts.embed
+          };
+        })
+      }));
+
       return {
         slug: compositeSlug,
         sourceId,
@@ -157,20 +179,9 @@ class ChanxopProvider extends BaseProvider {
         poster: d.movie.Avatar,
         background: d.movie.Banner || d.movie.Avatar,
         description: d.movie.Description || '',
-        type: /Hoàn Tất|tập|Phần|Season/i.test(String(d.movie.Quanlity || '')) ? 'series' : 'movie',
-        servers: groups.map((g) => ({
-          serverName: g.ServerName || 'Vietsub',
-          items: (g.Episodes || []).map((e) => {
-            const parts = parseFullLink(e.FullLink);
-            return {
-              name: e.EpisodeNumber || e.Name || '',
-              slug: e.EpisodeNumber || e.Name || '',
-              fullLink: e.FullLink,
-              m3u8: parts.m3u8,
-              embed: parts.embed
-            };
-          })
-        }))
+        type: isSeries ? 'series' : 'movie',
+        videos: isSeries ? this.videosFromServers(servers, `${this.prefix}${compositeSlug}`) : undefined,
+        servers
       };
     });
   }
