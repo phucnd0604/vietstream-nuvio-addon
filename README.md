@@ -38,7 +38,7 @@ Nguồn nào chết/không truy cập được **tự động bỏ qua**, không
 
 ## 🚀 Chạy local
 
-Cần Node.js ≥ 18.
+Chạy addon: **Node.js ≥ 18**. Deploy lên Workers: **Node.js ≥ 22.12** — `wrangler` 4.x yêu cầu mức này, nên máy deploy phải cao hơn máy chỉ chạy addon.
 
 ```bash
 npm install
@@ -48,6 +48,8 @@ npm start
 ```
 
 Trang chủ addon (xem trạng thái nguồn): http://localhost:7001/
+
+> 🧪 **Về `npm test`:** suite gồm một test chạm mạng thật (đo trần subrequest cho một request `/stream`) và một test build bundle Workers. Không có mạng thì đặt `SKIP_NETWORK_TESTS=1` — test đó được đánh dấu skip, phần còn lại vẫn chạy.
 
 ## 📲 Cài vào Nuvio
 

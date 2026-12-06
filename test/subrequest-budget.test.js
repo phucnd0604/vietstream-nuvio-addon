@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const express = require('express');
+const { withApp } = require('./helpers/with-app');
 
 const realFetch = global.fetch;
 
@@ -29,12 +29,8 @@ test('một request /stream giữ dưới trần 50 subrequest', {
     }
     return res;
   };
-  const app = express();
-  app.use(require('../src/routes'));
-  const server = app.listen(0);
   try {
-    const base = `http://127.0.0.1:${server.address().port}`;
-    const res = await realFetch(`${base}/stream/movie/tt0133093.json`);
+    const res = await withApp((base) => realFetch(`${base}/stream/movie/tt0133093.json`));
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.ok(body.streams.length > 0, 'không lấy được stream nào — mạng hoặc nguồn đang hỏng');
@@ -42,6 +38,5 @@ test('một request /stream giữ dưới trần 50 subrequest', {
     assert.ok(calls < 50, `gọi ra ngoài ${calls} lần, vượt trần 50 subrequest của Workers`);
   } finally {
     global.fetch = realFetch;
-    server.close();
   }
 });

@@ -10,13 +10,15 @@ const { buildManifest, enabledProviders } = require('./manifest');
 // ---------- Khởi tạo provider ----------
 // Bảng tĩnh: Workers không hỗ trợ require động, nên nguồn mới phải khai báo ở đây.
 // Mỗi mục gộp module và tên lớp — trước đây là hai map song song, thêm nguồn phải sửa cả hai.
+// Giữ tham chiếu lớp thật: nếu để tên lớp dưới dạng chuỗi, gõ sai một ký tự là nguồn
+// biến mất im lặng (catalog vẫn niêm yết, meta trả rỗng) mà không test nào bắt.
 const PROVIDER_MODULES = {
-  kkphim: { module: require('./providers/kkphim'), ctor: 'KKphimProvider' },
-  ophim: { module: require('./providers/ophim'), ctor: 'OphimProvider' },
-  nguonc: { module: require('./providers/nguonc'), ctor: 'NguoncProvider' },
-  vnstream: { module: require('./providers/vnstream'), ctor: 'VnstreamProvider' },
-  phim4k: { module: require('./providers/phim4k'), ctor: 'Phim4kProvider' },
-  chanxop: { module: require('./providers/chanxop'), ctor: 'ChanxopProvider' }
+  kkphim: { provider: require('./providers/kkphim').KKphimProvider },
+  ophim: { provider: require('./providers/ophim').OphimProvider },
+  nguonc: { provider: require('./providers/nguonc').NguoncProvider },
+  vnstream: { provider: require('./providers/vnstream').VnstreamProvider },
+  phim4k: { provider: require('./providers/phim4k').Phim4kProvider },
+  chanxop: { provider: require('./providers/chanxop').ChanxopProvider }
 };
 
 const providers = {};
@@ -27,7 +29,7 @@ for (const cfg of enabledProviders()) {
     continue;
   }
   try {
-    providers[cfg.id] = new entry.module[entry.ctor](cfg);
+    providers[cfg.id] = new entry.provider(cfg);
   } catch (e) {
     console.warn(`[init] Không tải được nguồn ${cfg.id}:`, e.message);
   }
