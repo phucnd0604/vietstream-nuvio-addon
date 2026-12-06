@@ -2,25 +2,25 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 
-test('plugin phục vụ đủ file provider như trên đĩa', () => {
-  const routes = require('../src/routes');
-  const assets = routes.PLUGIN_ASSETS;
-  assert.ok(assets, 'router chưa có PLUGIN_ASSETS');
+// Dùng --check chứ không sinh lại: test không được ghi đè tệp đang track, nếu không "npm test xanh"
+// và "git status sạch" (cổng deploy trong AGENTS.md) không thể cùng đúng.
+test('dữ liệu đóng gói khớp với nuvio-plugin/', () => {
+  const run = spawnSync(process.execPath, ['scripts/gen-plugin-assets.mjs', '--check'], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 60000
+  });
+  assert.equal(run.status, 0, (run.stderr || run.stdout).trim());
+});
+
+test('bản sinh phủ đúng tập file provider trên đĩa', () => {
+  const assets = require('../src/plugin-assets.generated');
   const dir = path.join(root, 'nuvio-plugin', 'providers');
-  assert.deepEqual(
-    Object.keys(assets.providers).sort(),
-    fs.readdirSync(dir).sort(),
-    'bản sinh thừa/thiếu file provider: chạy npm run gen:plugin'
-  );
-  assert.equal(JSON.stringify(assets.manifest), JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'nuvio-plugin', 'manifest.json'), 'utf8'))), 'manifest lệch: chạy npm run gen:plugin');
-  assert.equal(assets.logo, fs.readFileSync(path.join(root, 'nuvio-plugin', 'logo.svg'), 'utf8'), 'logo lệch: chạy npm run gen:plugin');
-  for (const name of fs.readdirSync(dir)) {
-    const onDisk = fs.readFileSync(path.join(dir, name), 'utf8');
-    assert.equal(assets.providers[name], onDisk, `lệch nội dung ${name}`);
-  }
+  assert.deepEqual(Object.keys(assets.providers).sort(), fs.readdirSync(dir).sort());
 });

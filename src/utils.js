@@ -144,7 +144,18 @@ function cached(key, ttlMs, fn) {
     .catch(() => null);
 }
 
+
+// SDK Stremio: notWebReady phải true khi URL không hỗ trợ https HOẶC không phải MP4,
+// và khi stream mang header cần player tự gửi. Một quy tắc, một chỗ.
+function needsReadyFlag(url, headers) {
+  const u = String(url || '');
+  if (headers && Object.keys(headers).length) return true;
+  if (!/^https:/i.test(u)) return true;
+  return !/\.mp4(\?|$)/i.test(u);
+}
+
 module.exports = {
+  needsReadyFlag,
   getJson,
   getText,
   normTitle,

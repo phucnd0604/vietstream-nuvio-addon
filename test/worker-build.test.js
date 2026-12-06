@@ -8,13 +8,19 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 
-// Deploy chạy `npm run build:worker` = gen-plugin-assets + esbuild. Test phải chạy cả chuỗi,
-// nếu không generator hỏng thì test vẫn xanh trong khi wrangler deploy đỏ.
+// Deploy chạy `npm run build:worker` = gen-plugin-assets + esbuild. Test chạy generator ở chế độ
+// --check (không ghi) rồi esbuild, nên nó kiểm đúng chuỗi của deploy mà không làm bẩn cây.
 test('chuỗi build Workers sinh bundle chứa httpServerHandler', { timeout: 180000 }, () => {
-  for (const script of ['scripts/gen-plugin-assets.mjs', 'scripts/build-worker.mjs']) {
-    const run = spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8', timeout: 120000 });
-    assert.equal(run.status, 0, script + ' lỗi: ' + (run.stderr || run.stdout));
-  }
+  const check = spawnSync(process.execPath, ['scripts/gen-plugin-assets.mjs', '--check'], {
+    cwd: root, encoding: 'utf8', timeout: 60000
+  });
+  assert.equal(check.status, 0, 'gen:plugin --check lỗi: ' + (check.stderr || check.stdout));
+
+  const build = spawnSync(process.execPath, ['scripts/build-worker.mjs'], {
+    cwd: root, encoding: 'utf8', timeout: 120000
+  });
+  assert.equal(build.status, 0, 'build lỗi: ' + (build.stderr || build.stdout));
+
   const bundle = fs.readFileSync(path.join(root, 'dist', 'worker.mjs'), 'utf8');
   assert.ok(bundle.includes('httpServerHandler'), 'bundle không có httpServerHandler');
 });
