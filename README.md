@@ -77,22 +77,6 @@ Chỉ deploy production từ nhánh `main` và khi có xác nhận cho đúng l�
 
 > Workers không có khái niệm "ngủ sau 15 phút" và không có giờ instance; đây là lý do addon rời Render.
 
-**Render — đường lùi, không phải production:** blueprint `render.yaml` vẫn còn nguyên.
-Gói free của Render sẽ ngủ sau ~15 phút không ai truy cập; lần mở đầu tiên mất 30–60 giây để thức dậy.
-
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/henryhnguy/vietstream-nuvio-addon)
-
-**Railway** (có giới hạn free hàng tháng):
-
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.app/new/template?template=https://github.com/henryhnguy/vietstream-nuvio-addon)
-
-**Fly.io / VPS (Docker):** repo có sẵn `fly.toml` — cài [flyctl](https://fly.io/docs/flyctl/), chạy `flyctl launch` rồi `flyctl deploy`. Hoặc VPS bất kỳ:
-
-```bash
-docker build -t vietstream-addon .
-docker run -d -p 7001:7001 --name vietstream vietstream-addon
-```
-
 ## ⚙️ Biến môi trường
 
 | Biến | Mặc định | Ý nghĩa |
