@@ -1,8 +1,6 @@
 'use strict';
 
 const express = require('express');
-const path = require('node:path');
-const fs = require('node:fs');
 const { CONFIG, PROVIDERS } = require('./config');
 const cinemeta = require('./cinemeta');
 const { cached, getJson } = require('./utils');
@@ -125,22 +123,29 @@ router.get('/logo.svg', (req, res) => {
 
 // ---------- Host plugin Nuvio trên chính server này ----------
 // (tránh phụ thuộc raw.githubusercontent.com — hay bị chặn ở Việt Nam)
-const PLUGIN_DIR = path.join(__dirname, '..', 'nuvio-plugin');
+// Manifest và logo được đóng gói cùng bundle: Workers không có hệ thống tệp.
+const PLUGIN_MANIFEST = require('../nuvio-plugin/manifest.json');
+const PLUGIN_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff4d4d"/><stop offset="1" stop-color="#ffb347"/>
+  </linearGradient></defs>
+  <rect width="256" height="256" rx="52" fill="#12141c"/>
+  <circle cx="128" cy="128" r="74" fill="url(#g)"/>
+  <path d="M108 92 L172 128 L108 164 Z" fill="#12141c"/>
+</svg>`;
+
+router.get('/nuvio-plugin/logo.svg', (req, res) => {
+  res.type('image/svg+xml').send(PLUGIN_LOGO);
+});
 
 router.get('/nuvio-plugin/manifest.json', (req, res) => {
   const base = getBaseUrl(req);
-  try {
-    const m = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'manifest.json'), 'utf8'));
-    (m.scrapers || []).forEach((s) => {
-      if (s.logo) s.logo = `${base}/nuvio-plugin/logo.svg`;
-    });
-    res.json(m);
-  } catch (e) {
-    res.status(500).json({ err: 'plugin manifest missing' });
-  }
+  const m = JSON.parse(JSON.stringify(PLUGIN_MANIFEST));
+  (m.scrapers || []).forEach((s) => {
+    if (s.logo) s.logo = `${base}/nuvio-plugin/logo.svg`;
+  });
+  res.json(m);
 });
-
-router.use('/nuvio-plugin', express.static(PLUGIN_DIR));
 
 router.get('/', (req, res) => {
   const base = getBaseUrl(req);
