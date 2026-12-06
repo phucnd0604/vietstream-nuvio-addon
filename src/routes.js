@@ -19,14 +19,21 @@ const CTORS = {
   chanxop: 'ChanxopProvider'
 };
 
+// Bảng tĩnh: Workers không hỗ trợ require động, nên nguồn mới phải khai báo ở đây.
+const PROVIDER_MODULES = {
+  kkphim: require('./providers/kkphim'),
+  ophim: require('./providers/ophim'),
+  nguonc: require('./providers/nguonc'),
+  vnstream: require('./providers/vnstream'),
+  phim4k: require('./providers/phim4k'),
+  chanxop: require('./providers/chanxop')
+};
+
 const providers = {};
 for (const cfg of enabledProviders()) {
-  try {
-    const mod = require(`./providers/${cfg.id}`);
-    providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
-  } catch (e) {
-    console.warn(`[init] Không tải được nguồn ${cfg.id}:`, e.message);
-  }
+  const mod = PROVIDER_MODULES[cfg.id];
+  if (!mod) continue;
+  providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
 }
 
 const router = express.Router();
@@ -250,3 +257,4 @@ router.get('/meta/:type/:id.json', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.PROVIDER_MODULES = PROVIDER_MODULES;
