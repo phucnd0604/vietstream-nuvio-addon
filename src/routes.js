@@ -132,6 +132,7 @@ router.get('/nuvio-plugin/logo.svg', (req, res) => {
 
 // Plugin Nuvio tải từng file scraper theo manifest; thiếu route này là cài plugin hỏng.
 router.get('/nuvio-plugin/providers/:file', (req, res) => {
+  if (!Object.hasOwn(PLUGIN_ASSETS.providers, req.params.file)) return res.status(404).type('text/plain').send('not found');
   const source = PLUGIN_ASSETS.providers[req.params.file];
   if (!source) return res.status(404).type('text/plain').send('not found');
   res.type('application/javascript').send(source);

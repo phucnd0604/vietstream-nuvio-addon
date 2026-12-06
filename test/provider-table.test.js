@@ -16,10 +16,13 @@ test('bảng provider tĩnh phủ đủ nguồn đã khai báo', () => {
     assert.ok(table[p.id], 'thiếu module cho nguồn đang bật ' + p.id);
   }
 });
-test('mỗi mục trong bảng là lớp provider thật, không phải tên chuỗi', () => {
+test('mỗi mục trong bảng trỏ đúng lớp của chính nguồn đó', () => {
   const routes = require('../src/routes');
   for (const [id, entry] of Object.entries(routes.PROVIDER_MODULES)) {
     assert.equal(typeof entry.provider, 'function', `nguồn ${id} không trỏ tới lớp provider`);
+    const mod = require(`../src/providers/${id}`);
+    const classes = Object.values(mod).filter((v) => typeof v === 'function');
+    assert.ok(classes.includes(entry.provider), `nguồn ${id} trỏ tới lớp của nguồn khác`);
   }
 });
 test('mỗi nguồn đang bật đều có khai báo catalog', () => {

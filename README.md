@@ -99,7 +99,7 @@ docker run -d -p 7001:7001 --name vietstream vietstream-addon
 |---|---|---|
 | `PORT` | `7001` | Cổng HTTP |
 | `PROVIDERS` | (tất cả) | Chỉ bật các nguồn liệt kê, VD `kkphim,nguonc,phim4k` |
-| `PROXY_PROVIDERS` | (rỗng) | Nguồn đi qua HLS proxy: danh sách, `*` (tất cả), `none`. Mặc định không nguồn nào |
+| `PROXY_PROVIDERS` | (rỗng) | Nguồn đi qua HLS proxy: danh sách tên nguồn (chọn tay — mọi nguồn đều được), `*` (chỉ các nguồn khai `proxy: true`), `none`. Mặc định không nguồn nào |
 | `KKPHIM_API_URL` | `https://phimapi.com` | API KKphim |
 | `NGUONC_API_URL` | `https://phim.nguonc.com/api` | API NguonC (tự fallback `nguonc.com/api`) |
 | `PHIM4K_API_URL` | `https://vsmov.com/api` | API Phim4K/VSMOV |
@@ -130,7 +130,7 @@ docker run -d -p 7001:7001 --name vietstream vietstream-addon
 
 Mỗi nguồn là một file trong `src/providers/` kế thừa `BaseProvider`, cài 4 hàm:
 `search(q)`, `listCatalog(kind, extra)`, `detail(slug)`, `streamsFromSlug(slug, type, season, episode)`.
-Sau đó khai báo ở ba nơi: `src/config.js` (`PROVIDERS`), `src/manifest.js` (`CATALOG_DEFS`), và `src/routes.js` (`PROVIDER_MODULES` — mỗi mục gộp module và tên lớp, vì Workers không hỗ trợ `require` theo tên tính được). Xem `kkphim.js` làm mẫu.
+Sau đó khai báo ở ba nơi: `src/config.js` (`PROVIDERS`), `src/manifest.js` (`CATALOG_DEFS`), và `src/routes.js` (`PROVIDER_MODULES` — mỗi mục gộp module và tên lớp, vì Workers không hỗ trợ `require` theo tên tính được). Cuối cùng chạy `npm run gen:plugin` nếu có đụng tới `nuvio-plugin/`, rồi `npm test`. Xem `kkphim.js` làm mẫu.
 
 ## 🩺 Xử lý sự cố
 
