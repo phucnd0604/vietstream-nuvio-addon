@@ -150,7 +150,7 @@ router.get('/nuvio-plugin/manifest.json', (req, res) => {
 router.get('/', (req, res) => {
   const base = getBaseUrl(req);
   const rows = Object.values(providers)
-    .map((p) => `<li><b>${p.name}</b> <code>${p.cfg.apiUrl}</code>${p.cfg.proxy ? ' (qua proxy)' : ''}</li>`)
+    .map((p) => `<li><b>${p.name}</b> <code>${p.cfg.apiUrl}</code>${proxyPolicy.shouldProxy(p.id, PROVIDERS, CONFIG.proxyProviders) ? ' (qua proxy)' : ''}</li>`)
     .join('');
   res.type('html').send(
     `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>VietStream Addon</title>
