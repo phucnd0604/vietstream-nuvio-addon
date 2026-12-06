@@ -124,18 +124,19 @@ router.get('/logo.svg', (req, res) => {
 // ---------- Host plugin Nuvio trên chính server này ----------
 // (tránh phụ thuộc raw.githubusercontent.com — hay bị chặn ở Việt Nam)
 // Manifest và logo được đóng gói cùng bundle: Workers không có hệ thống tệp.
-const PLUGIN_MANIFEST = require('../nuvio-plugin/manifest.json');
-const PLUGIN_LOGO = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ff4d4d"/><stop offset="1" stop-color="#ffb347"/>
-  </linearGradient></defs>
-  <rect width="256" height="256" rx="52" fill="#12141c"/>
-  <circle cx="128" cy="128" r="74" fill="url(#g)"/>
-  <path d="M108 92 L172 128 L108 164 Z" fill="#12141c"/>
-</svg>`;
+const PLUGIN_ASSETS = require('./plugin-assets.generated');
+const PLUGIN_MANIFEST = PLUGIN_ASSETS.manifest;
+const PLUGIN_LOGO = PLUGIN_ASSETS.logo;
 
 router.get('/nuvio-plugin/logo.svg', (req, res) => {
   res.type('image/svg+xml').send(PLUGIN_LOGO);
+});
+
+// Plugin Nuvio tải từng file scraper theo manifest; thiếu route này là cài plugin hỏng.
+router.get('/nuvio-plugin/providers/:file', (req, res) => {
+  const source = PLUGIN_ASSETS.providers[req.params.file];
+  if (!source) return res.status(404).type('text/plain').send('not found');
+  res.type('application/javascript').send(source);
 });
 
 router.get('/nuvio-plugin/manifest.json', (req, res) => {
@@ -263,3 +264,4 @@ router.get('/meta/:type/:id.json', async (req, res) => {
 
 module.exports = router;
 module.exports.PROVIDER_MODULES = PROVIDER_MODULES;
+module.exports.PLUGIN_ASSETS = PLUGIN_ASSETS;

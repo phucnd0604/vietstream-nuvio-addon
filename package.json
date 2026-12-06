@@ -12,7 +12,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js",
-    "build:worker": "node scripts/build-worker.mjs"
+    "gen:plugin": "node scripts/gen-plugin-assets.mjs",
+    "build:worker": "node scripts/gen-plugin-assets.mjs && node scripts/build-worker.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

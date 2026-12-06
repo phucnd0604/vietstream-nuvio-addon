@@ -29,3 +29,14 @@ test('manifest plugin trả logo theo host và logo phục vụ được', async
     assert.match(logo.headers.get('content-type') || '', /svg/);
   });
 });
+test('plugin tải được file provider mà manifest trỏ tới', async () => {
+  await withApp(async (base) => {
+    const manifest = await (await fetch(`${base}/nuvio-plugin/manifest.json`)).json();
+    for (const scraper of manifest.scrapers) {
+      const res = await fetch(`${base}/nuvio-plugin/${scraper.filename}`);
+      assert.equal(res.status, 200, `${scraper.filename} không phục vụ được`);
+      assert.match(res.headers.get('content-type') || '', /javascript/);
+      assert.ok((await res.text()).length > 0);
+    }
+  });
+});
