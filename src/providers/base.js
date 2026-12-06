@@ -107,7 +107,8 @@ class BaseProvider {
       name: `${this.name}\n${q} · ${audio || 'Vietsub'}`,
       title: [epLabel, movieName].filter(Boolean).join(' • '),
       behaviorHints: {
-        notWebReady: false,
+        // SDK Stremio: stream mang proxyHeaders bắt buộc khai notWebReady = true
+        notWebReady: Boolean(headers),
         bingeGroup: `${this.id}-${audioKey(audio || 'vietsub')}`
       }
     };
