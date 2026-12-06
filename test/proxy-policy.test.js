@@ -5,13 +5,18 @@ const assert = require('node:assert/strict');
 const { shouldProxy } = require('../src/proxy-policy');
 const { PROVIDERS } = require('../src/config');
 
-// Spec: "bật lại theo từng nguồn bằng biến môi trường". Nếu chính sách còn đòi cờ riêng trên
-// từng nguồn thì biến môi trường chỉ có tác dụng với nguồn đã bật sẵn — trái yêu cầu.
-test('biến môi trường bật proxy cho bất kỳ nguồn nào', () => {
+// Spec: bật lại theo TỪNG nguồn bằng biến môi trường — nên chọn tay phải có tác dụng với mọi nguồn.
+// Nhưng "*" là knob đã tài liệu hoá từ trước; nó chỉ được mở rộng tới nguồn khai "proxy: true"
+// để "đường chạy Node giữ nguyên hành vi".
+test('chọn tay theo id bật proxy cho mọi nguồn', () => {
   assert.equal(shouldProxy('phim4k', PROVIDERS, []), false);
   assert.equal(shouldProxy('phim4k', PROVIDERS, ['phim4k']), true);
-  assert.equal(shouldProxy('nguonc', PROVIDERS, ['nguonc']), true);
-  assert.equal(shouldProxy('kkphim', PROVIDERS, ['*']), true);
-  assert.equal(shouldProxy('kkphim', PROVIDERS, ['none']), false);
+  assert.equal(shouldProxy('kkphim', PROVIDERS, ['kkphim']), true);
   assert.equal(shouldProxy('khong-ton-tai', PROVIDERS, ['*']), false);
+});
+
+test('"*" chỉ mở rộng tới nguồn đã khai proxy', () => {
+  assert.equal(shouldProxy('nguonc', PROVIDERS, ['*']), true);
+  assert.equal(shouldProxy('kkphim', PROVIDERS, ['*']), false);
+  assert.equal(shouldProxy('nguonc', PROVIDERS, ['none']), false);
 });

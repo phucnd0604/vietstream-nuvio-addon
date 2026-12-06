@@ -17,7 +17,8 @@ const PROVIDERS = {
     apiUrl: process.env.KKPHIM_API_URL || 'https://phimapi.com',
     cdnImage: process.env.KKPHIM_CDN_IMAGE || 'https://phimimg.com',
     referer: 'https://phimapi.com/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('kkphim') : true
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('kkphim') : true,
+    proxy: false
   },
   ophim: {
     id: 'ophim',
@@ -27,7 +28,8 @@ const PROVIDERS = {
     cdnImage: process.env.OPHIM_CDN_IMAGE || 'https://img.ophim.live',
     siteUrl: process.env.OPHIM_SITE_URL || 'https://www.ophim.live',
     referer: 'https://www.ophim.live/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('ophim') : true
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('ophim') : true,
+    proxy: false
   },
   nguonc: {
     id: 'nguonc',
@@ -38,6 +40,8 @@ const PROVIDERS = {
     siteUrl: 'https://phim.nguonc.com',
     referer: 'https://phim.nguonc.com/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('nguonc') : true,
+    // Nguồn này cần Referer cho link StreamC → đủ điều kiện cho "*"
+    proxy: true
   },
   vnstream: {
     id: 'vnstream',
@@ -46,7 +50,8 @@ const PROVIDERS = {
     apiUrl: process.env.VNSTREAM_API_URL || 'https://egluy2hhb21vaw5ndw9pbmhl.darkbytes.xyz/api/v1',
     siteUrl: process.env.VNSTREAM_SITE_URL || 'https://cobephim.biz',
     referer: 'https://cobephim.biz/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('vnstream') : true
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('vnstream') : true,
+    proxy: false
   },
   phim4k: {
     id: 'phim4k',
@@ -55,7 +60,8 @@ const PROVIDERS = {
     apiUrl: process.env.PHIM4K_API_URL || 'https://vsmov.com/api',
     siteUrl: process.env.PHIM4K_SITE_URL || 'https://vsmov.com',
     referer: 'https://vsmov.com/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('phim4k') : true
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('phim4k') : true,
+    proxy: false
   },
   chanxop: {
     id: 'chanxop',

@@ -5,3 +5,5 @@ node_modules/
 .pnd-sdd/
 dist/
 .wrangler/
+.dev.vars
+.dev.vars.*

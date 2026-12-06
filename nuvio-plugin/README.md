@@ -34,7 +34,7 @@ không cần server riêng:
 https://nuvio-vietstream.chanxop.uk/nuvio-plugin/manifest.json
 ```
 
-(Addon server tự host plugin ở đường dẫn này — thay bằng URL Render thật của bạn.)
+(Addon server tự host plugin ở đường dẫn này — dùng đúng domain production hiện hành.)
 
 **Cách 2 — GitHub raw (dự phòng):**
 
