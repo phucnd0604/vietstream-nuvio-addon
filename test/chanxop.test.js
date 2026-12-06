@@ -178,3 +178,30 @@ test('detail chấp nhận series dài tới 1200 tập', async () => {
   assert.equal(d.type, 'series');
   assert.equal(d.videos.length, 1158);
 });
+
+test('search trong catalog chỉ hỏi nguồn của hàng và gán type đúng', async () => {
+  const provider = new ChanxopProvider(cfgYanhh);
+  provider.apiGet = async (path, sourceId) => {
+    const q = decodeURIComponent(String(path).split('q=')[1] || '');
+    if (sourceId === 'yanhh3d') {
+      return { Records: [{ Name: 'Hỏa Vượng [Đạo Quỷ Dị Tiên]', Link: '/phim/hoa-vuong', EpisodesTotal: 0, Year: 0, Quanlity: '01~03/18 [4K]' }] };
+    }
+    if (q === 'Oppenheimer') {
+      return { Records: [{ Name: 'Oppenheimer', Link: '/phim/oppenheimer', EpisodesTotal: 1, Year: 2023, Quanlity: 'HD' }] };
+    }
+    return { Records: [{ Name: 'Phàm Nhân Tu Tiên', Link: '/phim/pham-nhan-tu-tien', EpisodesTotal: 500, Year: 2020, Quanlity: 'FHD' }] };
+  };
+
+  const yanhh = await provider.listCatalog('yanhh3d__new', { search: 'Hỏa Vượng' });
+  assert.equal(yanhh.length, 1);
+  assert.equal(yanhh[0].type, 'series');
+  assert.equal(yanhh[0].id, 'cx_yanhh3d__hoa-vuong');
+
+  const series = await provider.listCatalog('motchilltv__series', { search: 'Phàm Nhân' });
+  assert.equal(series.length, 1);
+  assert.equal(series[0].type, 'series');
+
+  const movie = await provider.listCatalog('motchilltv__new', { search: 'Oppenheimer' });
+  assert.equal(movie.length, 1);
+  assert.equal(movie[0].type, 'movie');
+});

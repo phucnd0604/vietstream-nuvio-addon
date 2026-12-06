@@ -87,6 +87,7 @@ class ChanxopProvider extends BaseProvider {
     return cached(`cx:search:${sourceId}:${q}`, 10 * 60 * 1000, async () => {
       const data = await this.apiGet(`/api/search?q=${encodeURIComponent(q)}`, sourceId);
       const recs = (data && data.Records) || [];
+      const source = this.sources.find((s) => s.id === sourceId) || {};
       const mapped = recs.map((r) => ({
         slug: String(r.Link || '').split('/phim/')[1] || '',
         name: r.Name,
@@ -95,6 +96,9 @@ class ChanxopProvider extends BaseProvider {
         poster: r.Avatar,
         background: r.Banner || r.Avatar,
         quality: r.Quanlity,
+        // Record search không có item_type; EpisodesTotal > 1 là phim bộ.
+        // Yanhh3D trả EpisodesTotal 0 cho mọi phim nên dựa vào seriesOnly.
+        type: (parseInt(r.EpisodesTotal, 10) || 0) > 1 || source.seriesOnly ? 'series' : 'movie',
         sourceId
       })).filter((x) => x.slug);
       return mapped.length ? mapped : null; // null -> cached() không lưu
@@ -124,7 +128,13 @@ class ChanxopProvider extends BaseProvider {
     const parts = String(kind || '').split('__');
     const sourceId = parts[0] || (this.sources[0] && this.sources[0].id);
     const wanted = parts[1] || '';
-    if (extra.search) return (await this.search(extra.search)).map((i) => this.toMeta(i));
+    if (extra.search) {
+      // Search nằm trong 1 hàng catalog nên chỉ hỏi đúng nguồn con của hàng đó.
+      const hits = sourceId
+        ? await this.searchSource(sourceId, extra.search).catch(() => [])
+        : await this.search(extra.search);
+      return hits.map((i) => this.toMeta(i));
+    }
 
     const home = await cached(`cx:home:${sourceId}`, 10 * 60 * 1000, () => this.apiGet('/api/moviehomepage', sourceId));
     const sections = Array.isArray(home) ? home : [];
