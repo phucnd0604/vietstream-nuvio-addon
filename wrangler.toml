@@ -1,0 +1,9 @@
+name = "vietstream-addon"
+main = "dist/worker.mjs"
+no_bundle = true
+compatibility_date = "2026-12-06"
+compatibility_flags = ["nodejs_compat"]
+
+[[routes]]
+pattern = "nuvio-vietstream.chanxop.uk"
+custom_domain = true
