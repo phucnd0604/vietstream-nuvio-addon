@@ -37,7 +37,14 @@ for (const cfg of enabledProviders()) {
 }
 
 const router = express.Router();
-router.use(hlsRouter);
+
+// Chỉ mount /hls khi có ít nhất một nguồn THỰC SỰ đi qua proxy. Mặc định danh sách rỗng thì route
+// không tồn tại — nếu không, bất kỳ ai biết đường dẫn cũng dùng addon làm relay video, đúng thứ
+// spec nói phải tránh để video không đi qua hạ tầng (và qua Cloudflare trên Workers).
+const anyProxyEnabled = enabledProviders().some((p) =>
+  proxyPolicy.shouldProxy(p.id, PROVIDERS, CONFIG.proxyProviders)
+);
+if (anyProxyEnabled) router.use(hlsRouter);
 
 // ---------- Helpers ----------
 

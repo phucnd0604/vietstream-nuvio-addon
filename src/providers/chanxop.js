@@ -265,7 +265,8 @@ class ChanxopProvider extends BaseProvider {
       name: `Chanxop · ${label}\n${quality || 'HD'} · ${audio || 'Vietsub'}`,
       title: [epLabel, movieName].filter(Boolean).join(' • '),
       url,
-      behaviorHints: { notWebReady: false }
+      // SDK Stremio: true khi URL không hỗ trợ https hoặc KHÔNG phải MP4 — m3u8 thuộc nhóm sau.
+      behaviorHints: { notWebReady: !/\.mp4(\?|$)/i.test(String(url)) }
     };
     Object.defineProperty(stream, '_providerId', { value: this.id, enumerable: false });
     return stream;
