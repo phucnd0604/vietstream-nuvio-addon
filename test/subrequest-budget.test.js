@@ -8,7 +8,11 @@ const realFetch = global.fetch;
 
 // Workers giới hạn 50 subrequest mỗi invocation và tính cả từng hop redirect.
 // Test chạm mạng thật nên phải khẳng định có stream: mạng hỏng không được phép "pass".
-test('một request /stream giữ dưới trần 50 subrequest', { timeout: 60000 }, async () => {
+// Chạm mạng thật: đặt SKIP_NETWORK_TESTS=1 để bỏ qua khi không có mạng (ghi rõ, không ẩn).
+test('một request /stream giữ dưới trần 50 subrequest', {
+  timeout: 60000,
+  skip: process.env.SKIP_NETWORK_TESTS === '1'
+}, async () => {
   let calls = 0;
   global.fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input.url;
@@ -34,6 +38,7 @@ test('một request /stream giữ dưới trần 50 subrequest', { timeout: 6000
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.ok(body.streams.length > 0, 'không lấy được stream nào — mạng hoặc nguồn đang hỏng');
+    console.log(`subrequest cho một /stream: ${calls} (trần Workers: 50), stream trả về: ${body.streams.length}`);
     assert.ok(calls < 50, `gọi ra ngoài ${calls} lần, vượt trần 50 subrequest của Workers`);
   } finally {
     global.fetch = realFetch;

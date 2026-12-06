@@ -2,18 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const express = require('express');
-
-async function withApp(run) {
-  const app = express();
-  app.use(require('../src/routes'));
-  const server = app.listen(0);
-  try {
-    return await run(`http://127.0.0.1:${server.address().port}`);
-  } finally {
-    server.close();
-  }
-}
+const { withApp } = require('./helpers/with-app');
 
 test('manifest plugin trả logo theo host và logo phục vụ được', async () => {
   await withApp(async (base) => {
@@ -29,6 +18,7 @@ test('manifest plugin trả logo theo host và logo phục vụ được', async
     assert.match(logo.headers.get('content-type') || '', /svg/);
   });
 });
+
 test('plugin tải được file provider mà manifest trỏ tới', async () => {
   await withApp(async (base) => {
     const manifest = await (await fetch(`${base}/nuvio-plugin/manifest.json`)).json();

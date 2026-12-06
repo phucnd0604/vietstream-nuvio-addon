@@ -89,6 +89,7 @@
 - `GET /stream/movie/tt0133093.json` → **22 subrequest** (21 fetch + 1 hop redirect), 2,5 giây, trả 3 stream. — `.tmp/count-subrequests.cjs` chạy 2026-12-06
 - `GET /stream/series/tt0944947:1:1.json` → **21 subrequest**, 2,7 giây, trả 4 stream. — cùng script
 - `GET /catalog/movie/kkphim-phim-le.json` và `.../search=matrix.json` → **1 subrequest** mỗi cái. — cùng script
+- **Sau khi gỡ Xem20, k20, tophim** (vòng sửa review, 2026-12-06): `GET /stream/movie/tt0133093.json` → **15 subrequest** (đếm cả hop redirect), trả 4 stream. — `test/subrequest-budget.test.js`, in ra con số mỗi lần chạy `npm test`
 - Một request `/stream` fan-out ra toàn bộ 8 nguồn cộng 1 lần Cinemeta. — `src/routes.js:173-183`
 - Proxy HLS mặc định chỉ bật cho `nguonc`; mp4 đi thẳng; stream đã tự gắn `behaviorHints.proxyHeaders` để player mang Referer. — `src/config.js:126`, `src/routes.js:71-87`, `src/providers/base.js:122`
 - Cache là `Map` trong RAM theo tiến trình. — `src/utils.js:127-145`
@@ -122,7 +123,7 @@
 - **750 giờ/tháng gần như bị một service always-on ăn hết.** Một tháng 30–31 ngày là 720–744 giờ; để không cold start thì service phải chạy liên tục, tức đã dùng 96–99% quota (free#free-instance-hours ✔). Service ngủ thì không tiêu giờ, nhưng đó chính là trạng thái gây trải nghiệm kém.
 - **Cron keep-alive hiện tại không cứu được gì ngoài việc chống ngủ.** Nó chỉ tạo inbound request 15 phút/lần (`.github/workflows/keep-alive.yml:11`); không làm tăng 5 GB và không làm tăng 750 giờ — ngược lại, giữ service luôn thức còn đẩy mức tiêu thụ giờ lên sát 744 giờ.
 - **Nếu host chỉ chở JSON thì chính sách video không bị chạm tới.** Video chảy trực tiếp từ CDN nguồn về player khi nguồn không nằm trong `PROXY_PROVIDERS` (`src/routes.js:82`); Cloudflare chỉ bị ràng buộc ở phần băng thông nó mang, nên tắt proxy là điều kiện đủ để Workers không vi phạm chính sách.
-- **Trần 50 subrequest của Workers còn dư địa ~2,3 lần, nhưng không dư địa cho Xem20.** Ca nặng nhất đo được là 22; bật Xem20 thêm vài lần gọi login/parse nên vẫn dưới 50, nhưng đó là suy luận từ số đo hiện tại, chưa đo được khi có credential.
+- **Trần 50 subrequest của Workers còn dư địa ~3,3 lần sau khi gỡ nguồn** (15/50 đo lại), **và ~2,3 lần trước khi gỡ** (22/50). Ca nặng nhất trước khi gỡ là 22; bật Xem20 thêm vài lần gọi login/parse nên vẫn dưới 50, nhưng đó là suy luận từ số đo hiện tại, chưa đo được khi có credential.
 - **Cache RAM mất tác dụng trên Workers, nên 22 là con số lạnh — tức con số thật của mỗi lần gọi.** Nếu giữ cache thì phải chuyển sang KV; nếu không, mỗi request `/stream` đều tốn ~21 fetch và ~2,5 giây.
 - **Workers bị loại bởi chính sách, không phải bởi kỹ thuật — khi proxy còn bật.** Express chạy được (tutorial agent) và HTTP-triggered Worker không có wall-time limit (✔), nhưng chính sách nói rõ đã cấm phục vụ video qua băng thông Cloudflare (✔), và route public hostname trên gói Free cũng dính (agent). Thêm nữa trần 100.000 request/ngày (✔) với mỗi segment là một request: phim 2 giờ, segment 6 giây ≈ 1.200 segment/lần xem.
 - **Rủi ro CPU của Workers nằm ở phần parse, không ở phần stream.** 10 ms CPU/invocation (✔) chỉ tính CPU, không tính thời gian chờ mạng (agent); proxy segment gần như chỉ I/O, nên nút thắt thật là chính sách video và bundle (64 MiB Worker size — agent).

@@ -3,8 +3,10 @@
 // test/plugin-assets.test.js chặn trường hợp tệp sinh ra lệch với đĩa.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(import.meta.dirname, '..');
+// fileURLToPath thay cho import.meta.dirname: repo hứa Node >= 18, mà import.meta.dirname cần 20.11.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'nuvio-plugin');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));

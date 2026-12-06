@@ -16,6 +16,7 @@ Việt theo giao thức addon chuẩn của Stremio nên cài trực tiếp vào
 | **KKphim** | `phimapi.com` | ✅ Hoạt động tốt | m3u8 trực tiếp, có sẵn IMDb ID, catalog + thể loại đầy đủ |
 | **NguonC** | `phim.nguonc.com/api` | ✅ Hoạt động tốt | Có m3u8 trực tiếp hoặc link StreamC (addon tự giải mã) |
 | **Phim4K** | `vsmov.com/api` | ✅ Hoạt động | Nhóm VSMOV 4K, tự giải mã embed → `master.m3u8`, nhiều server Thuyết minh |
+| **Chanxop** | `movie.chanxop.uk` | ✅ Hoạt động | Gộp Motchill và Yanhh3D; trả mp4 hoặc m3u8 trực tiếp |
 | **VnStream** | cobephim.biz (API riêng) | ⚠️ Tuỳ mạng | Lấy m3u8 từ trang xem phim; một số nhà mạng chặn, khi đó nguồn này tự bỏ qua |
 | **OPhim** | `ophim.live` (cấu hình được) | ⚠️ Tuỳ domain | OPhim gốc đã ngừng hoạt động; đổi domain bằng `OPHIM_API_URL` khi cần |
 
@@ -101,6 +102,7 @@ docker run -d -p 7001:7001 --name vietstream vietstream-addon
 | `NGUONC_API_URL` | `https://phim.nguonc.com/api` | API NguonC (tự fallback `nguonc.com/api`) |
 | `PHIM4K_API_URL` | `https://vsmov.com/api` | API Phim4K/VSMOV |
 | `OPHIM_API_URL` | `https://www.ophim.live` | API OPhim (đổi khi có domain clone mới) |
+| `CHANXOP_API_URL` | `https://movie.chanxop.uk` | API Chanxop |
 | `VNSTREAM_API_URL` | (API cobephim) | API VnStream |
 | `VNSTREAM_SITE_URL` | `https://cobephim.biz` | Trang web VnStream |
 | `CINEMETA_URL` | `https://v3-cinemeta.strem.io` | Cinemeta (tra IMDb → tên phim) |
@@ -126,7 +128,7 @@ docker run -d -p 7001:7001 --name vietstream vietstream-addon
 
 Mỗi nguồn là một file trong `src/providers/` kế thừa `BaseProvider`, cài 4 hàm:
 `search(q)`, `listCatalog(kind, extra)`, `detail(slug)`, `streamsFromSlug(slug, type, season, episode)`.
-Sau đó khai báo ở bốn nơi: `src/config.js` (`PROVIDERS`), `src/manifest.js` (`CATALOG_DEFS`), và hai bảng trong `src/routes.js` — `CTORS` (tên lớp) và `PROVIDER_MODULES` (import tĩnh, vì Workers không hỗ trợ `require` theo tên tính được). Xem `kkphim.js` làm mẫu.
+Sau đó khai báo ở ba nơi: `src/config.js` (`PROVIDERS`), `src/manifest.js` (`CATALOG_DEFS`), và `src/routes.js` (`PROVIDER_MODULES` — mỗi mục gộp module và tên lớp, vì Workers không hỗ trợ `require` theo tên tính được). Xem `kkphim.js` làm mẫu.
 
 ## 🩺 Xử lý sự cố
 

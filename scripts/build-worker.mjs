@@ -3,8 +3,10 @@
 //  2. inject createRequire (depd gọi require("path") động trong bundle ESM)
 import * as esbuild from 'esbuild';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(import.meta.dirname, '..');
+// fileURLToPath thay cho import.meta.dirname: repo hứa Node >= 18, mà import.meta.dirname cần 20.11.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const stubIconv = {
   name: 'stub-iconv-lite',
