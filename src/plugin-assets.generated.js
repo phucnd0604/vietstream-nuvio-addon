@@ -34,7 +34,7 @@ module.exports = {
         "id": "vietstream",
         "name": "VietStream (KKphim · NguonC · Phim4K · VnStream · OPhim)",
         "description": "5 nguồn: KKphim (phimapi.com), NguonC (phim.nguonc.com), Phim4K (vsmov.com), VnStream (cobephim.biz), OPhim (ophim.live). Hỗ trợ Vietsub, Lồng tiếng, Thuyết minh. Nguồn nào chết tự bỏ qua.",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "author": "henryhnguy",
         "supportedTypes": [
           "movie",

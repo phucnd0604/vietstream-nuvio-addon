@@ -22,3 +22,9 @@ test('mỗi mục trong bảng là lớp provider thật, không phải tên chu
     assert.equal(typeof entry.provider, 'function', `nguồn ${id} không trỏ tới lớp provider`);
   }
 });
+test('mỗi nguồn đang bật đều có khai báo catalog', () => {
+  const { CATALOG_DEFS } = require('../src/manifest');
+  for (const p of enabledProviders()) {
+    assert.ok(Array.isArray(CATALOG_DEFS[p.id]), `nguồn ${p.id} chưa khai báo catalog`);
+  }
+});

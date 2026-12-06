@@ -6,6 +6,7 @@ const cinemeta = require('./cinemeta');
 const { cached, getJson } = require('./utils');
 const { router: hlsRouter, getBaseUrl, b64e } = require('./hls-proxy');
 const { buildManifest, enabledProviders } = require('./manifest');
+const proxyPolicy = require('./proxy-policy');
 
 // ---------- Khởi tạo provider ----------
 // Bảng tĩnh: Workers không hỗ trợ require động, nên nguồn mới phải khai báo ở đây.
@@ -72,11 +73,7 @@ function parseExtra(str) {
 }
 
 function shouldProxy(providerId) {
-  const cfg = PROVIDERS[providerId];
-  if (!cfg || !cfg.proxy) return false;
-  const list = CONFIG.proxyProviders;
-  if (list.includes('none')) return false;
-  return list.includes('*') || list.includes(providerId);
+  return proxyPolicy.shouldProxy(providerId, PROVIDERS, CONFIG.proxyProviders);
 }
 
 function wrapProxy(stream, baseUrl) {

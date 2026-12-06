@@ -17,8 +17,7 @@ const PROVIDERS = {
     apiUrl: process.env.KKPHIM_API_URL || 'https://phimapi.com',
     cdnImage: process.env.KKPHIM_CDN_IMAGE || 'https://phimimg.com',
     referer: 'https://phimapi.com/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('kkphim') : true,
-    proxy: false
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('kkphim') : true
   },
   ophim: {
     id: 'ophim',
@@ -28,8 +27,7 @@ const PROVIDERS = {
     cdnImage: process.env.OPHIM_CDN_IMAGE || 'https://img.ophim.live',
     siteUrl: process.env.OPHIM_SITE_URL || 'https://www.ophim.live',
     referer: 'https://www.ophim.live/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('ophim') : true,
-    proxy: false
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('ophim') : true
   },
   nguonc: {
     id: 'nguonc',
@@ -40,8 +38,6 @@ const PROVIDERS = {
     siteUrl: 'https://phim.nguonc.com',
     referer: 'https://phim.nguonc.com/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('nguonc') : true,
-    // Link StreamC của NguonC cần Referer → mặc định đi qua HLS proxy của addon
-    proxy: true
   },
   vnstream: {
     id: 'vnstream',
@@ -50,8 +46,7 @@ const PROVIDERS = {
     apiUrl: process.env.VNSTREAM_API_URL || 'https://egluy2hhb21vaw5ndw9pbmhl.darkbytes.xyz/api/v1',
     siteUrl: process.env.VNSTREAM_SITE_URL || 'https://cobephim.biz',
     referer: 'https://cobephim.biz/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('vnstream') : true,
-    proxy: false
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('vnstream') : true
   },
   phim4k: {
     id: 'phim4k',
@@ -60,8 +55,7 @@ const PROVIDERS = {
     apiUrl: process.env.PHIM4K_API_URL || 'https://vsmov.com/api',
     siteUrl: process.env.PHIM4K_SITE_URL || 'https://vsmov.com',
     referer: 'https://vsmov.com/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('phim4k') : true,
-    proxy: false
+    enabled: ENABLED_LIST ? ENABLED_LIST.includes('phim4k') : true
   },
   chanxop: {
     id: 'chanxop',
@@ -70,7 +64,6 @@ const PROVIDERS = {
     apiUrl: process.env.CHANXOP_API_URL || 'https://movie.chanxop.uk',
     referer: 'https://movie.chanxop.uk/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('chanxop') : true,
-    proxy: false,
     // Nguồn con của chanxop; xem src/providers/chanxop.js
     sources: [
       { id: 'motchilltv', label: 'Motchill' },
@@ -97,7 +90,7 @@ const CONFIG = {
     version: process.env.VERSION || '1.1.0',
     name: 'VietStream · Phim Việt',
     description:
-      'Xem phim Việt đa nguồn: KKphim, OPhim, NguonC, Phim4K, VnStream — Vietsub, Lồng tiếng, Thuyết minh. Tương thích Nuvio & Stremio.'
+      'Xem phim Việt đa nguồn — Vietsub, Lồng tiếng, Thuyết minh. Tương thích Nuvio & Stremio.'
   }
 };
 
