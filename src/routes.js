@@ -8,34 +8,26 @@ const { router: hlsRouter, getBaseUrl, b64e } = require('./hls-proxy');
 const { buildManifest, enabledProviders } = require('./manifest');
 
 // ---------- Khởi tạo provider ----------
-const CTORS = {
-  kkphim: 'KKphimProvider',
-  ophim: 'OphimProvider',
-  nguonc: 'NguoncProvider',
-  vnstream: 'VnstreamProvider',
-  phim4k: 'Phim4kProvider',
-  chanxop: 'ChanxopProvider'
-};
-
 // Bảng tĩnh: Workers không hỗ trợ require động, nên nguồn mới phải khai báo ở đây.
+// Mỗi mục gộp module và tên lớp — trước đây là hai map song song, thêm nguồn phải sửa cả hai.
 const PROVIDER_MODULES = {
-  kkphim: require('./providers/kkphim'),
-  ophim: require('./providers/ophim'),
-  nguonc: require('./providers/nguonc'),
-  vnstream: require('./providers/vnstream'),
-  phim4k: require('./providers/phim4k'),
-  chanxop: require('./providers/chanxop')
+  kkphim: { module: require('./providers/kkphim'), ctor: 'KKphimProvider' },
+  ophim: { module: require('./providers/ophim'), ctor: 'OphimProvider' },
+  nguonc: { module: require('./providers/nguonc'), ctor: 'NguoncProvider' },
+  vnstream: { module: require('./providers/vnstream'), ctor: 'VnstreamProvider' },
+  phim4k: { module: require('./providers/phim4k'), ctor: 'Phim4kProvider' },
+  chanxop: { module: require('./providers/chanxop'), ctor: 'ChanxopProvider' }
 };
 
 const providers = {};
 for (const cfg of enabledProviders()) {
-  const mod = PROVIDER_MODULES[cfg.id];
-  if (!mod) {
+  const entry = PROVIDER_MODULES[cfg.id];
+  if (!entry) {
     console.warn(`[init] Nguồn ${cfg.id} chưa khai báo trong PROVIDER_MODULES`);
     continue;
   }
   try {
-    providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
+    providers[cfg.id] = new entry.module[entry.ctor](cfg);
   } catch (e) {
     console.warn(`[init] Không tải được nguồn ${cfg.id}:`, e.message);
   }

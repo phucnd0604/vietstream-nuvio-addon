@@ -4,8 +4,9 @@ import { httpServerHandler } from 'cloudflare:node';
 import express from 'express';
 import cors from 'cors';
 import routes from './routes.js';
+import { CONFIG } from './config.js';
 
-const PORT = 7001;
+const PORT = CONFIG.port;
 
 const app = express();
 app.disable('x-powered-by');
