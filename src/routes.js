@@ -30,8 +30,15 @@ const PROVIDER_MODULES = {
 const providers = {};
 for (const cfg of enabledProviders()) {
   const mod = PROVIDER_MODULES[cfg.id];
-  if (!mod) continue;
-  providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
+  if (!mod) {
+    console.warn(`[init] Nguồn ${cfg.id} chưa khai báo trong PROVIDER_MODULES`);
+    continue;
+  }
+  try {
+    providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
+  } catch (e) {
+    console.warn(`[init] Không tải được nguồn ${cfg.id}:`, e.message);
+  }
 }
 
 const router = express.Router();

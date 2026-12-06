@@ -88,10 +88,10 @@ const CONFIG = {
   userAgent:
     process.env.USER_AGENT ||
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  // Danh sách nguồn được bọc qua HLS proxy của addon ("*" = tất cả, "none" = không nguồn nào)
-  // Mặc định tắt: video đi thẳng từ CDN về player, không qua hạ tầng của addon
+  // Danh sách nguồn được bọc qua HLS proxy của addon ("*" = tất cả, "none" = không nguồn nào).
+  // Mặc định rỗng: video đi thẳng từ CDN về player, không qua hạ tầng của addon
   // (trên Cloudflare Workers, video đi qua Workers sẽ vướng chính sách phát video).
-  proxyProviders: csv('PROXY_PROVIDERS', ['none']),
+  proxyProviders: csv('PROXY_PROVIDERS', []),
   manifest: {
     id: 'community.vietstream',
     version: process.env.VERSION || '1.1.0',

@@ -8,8 +8,6 @@ test('router nạp provider bằng bảng tĩnh phủ đủ nguồn đang bật'
   const routes = require('../src/routes');
   const table = routes.PROVIDER_MODULES;
   assert.ok(table, 'router chưa xuất bảng provider tĩnh');
-  const missing = enabledProviders()
-    .map((p) => p.id)
-    .filter((id) => !table[id]);
-  assert.deepEqual(missing, []);
+  const enabled = enabledProviders().map((p) => p.id).sort();
+  assert.deepEqual(Object.keys(table).sort(), enabled, 'bảng phải khớp đúng tập đang bật, không thừa không thiếu');
 });
