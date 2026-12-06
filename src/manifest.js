@@ -39,6 +39,7 @@ const CATALOG_DEFS = {
     { type: 'series', id: 'chanxop-motchilltv__series', name: 'Phim bộ mới (Motchill)' },
     { type: 'movie', id: 'chanxop-motchilltv__single', name: 'Phim lẻ mới (Motchill)' },
     { type: 'series', id: 'chanxop-motchilltv__hoathinh', name: 'Hoạt hình (Motchill)' },
+    { type: 'series', id: 'chanxop-yanhh3d__new', name: 'Mới cập nhật (Yanhh3D)' },
     { type: 'movie', id: 'chanxop-motchilltv__cinema', name: 'Phim chiếu rạp (Motchill)' },
     { type: 'movie', id: 'chanxop-motchilltv__trending', name: 'Trending 7 ngày (Motchill)' }
   ]

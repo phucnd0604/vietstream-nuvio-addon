@@ -6,7 +6,7 @@ không cần server riêng:
 
 | Nguồn | API | Ghi chú |
 |---|---|---|
-| **Chanxop** (aggregator) | `movie.chanxop.uk` | Gộp nhiều nguồn; mỗi nguồn con hiện thành **một nhãn riêng**: `Chanxop · KKPhim`, `Chanxop · Rophim`, `Chanxop · Motchill`. Chọn nguồn bằng `movie-source`. |
+| **Chanxop** (aggregator) | `movie.chanxop.uk` | Gộp nhiều nguồn; mỗi nguồn con hiện thành **một nhãn riêng**: `Chanxop · Motchill`, `Chanxop · Yanhh3D`. Chọn nguồn bằng `movie-source`. |
 | KKphim | `phimapi.com` | m3u8 trực tiếp, Vietsub / Lồng tiếng / Thuyết minh |
 | Tophim (Motchill) | `tophim.top` | Nhà Motchill/PhimMoi còn sống; slug theo TMDB ID nên tra cực nhanh |
 | NguonC | `phim.nguonc.com/api` | m3u8 trực tiếp hoặc tự giải mã link StreamC |
@@ -14,13 +14,12 @@ không cần server riêng:
 | OPhim | `ophim.live` (đổi được) | domain chết sẽ tự bỏ qua |
 | VnStream | cobephim.biz | scrape trang xem phim |
 
-> 🎯 **Chanxop chỉ trả m3u8:** riêng scraper `chanxop`, chỉ link HLS (`.m3u8`) phát trực tiếp được đưa
-> ra; nguồn con nào chỉ có embed (StreamC, iframe…) bị bỏ qua hoàn toàn.
+> 🎯 **Chanxop chỉ trả link phát trực tiếp:** m3u8 (HLS) hoặc mp4. Nguồn con chỉ có embed
+> (StreamC, iframe…) bị bỏ qua hoàn toàn.
 
-> ℹ️ **Chanxop — 3 nguồn con đang dùng:** `kkphim` (m3u8 có sẵn trong `FullLink`), `rophim` (m3u8 qua
-> `/api/play/get`), `motchilltv` (m3u8 qua proxy `/api/motchilltv/hls/…`). Ba nguồn còn lại bị loại vì
-> không có m3u8: `nguonc` (chỉ StreamC embed), `cobephim` (không giải được link), `yanhh3d` (`FullLink`
-> là đường dẫn trang, không phải stream).
+> ℹ️ **Chanxop — 2 nguồn con đang dùng:** `motchilltv` (m3u8 qua proxy `/api/motchilltv/hls/…`) và
+> `yanhh3d` (anime 3D, mp4 trực tiếp trên fbcdn — bật cờ `allowDirectVideo`). Các nguồn còn lại bị loại:
+> `kkphim`/`rophim` (đã bỏ), `nguonc` (chỉ StreamC embed), `cobephim` (không giải được link).
 
 > ℹ️ **Hai scraper độc lập:** `chanxop` (mới, file `providers/chanxop.js`) và `vietstream` (giữ nguyên
 > 6 nguồn cũ, **không sửa một dòng nào**). Vì Chanxop cũng phủ KKphim, cùng một phim có thể hiện cả
@@ -93,7 +92,7 @@ Nuvio chọn phim/ tập → PluginRuntime (QuickJS)
   → 5 nguồn chạy SONG SONG (Promise.allSettled, tổng < 60s)
   → mỗi nguồn: search → chấm điểm khớp (tên gốc 100 / tên Việt 90 / một phần 10,
     năm ±1, "Phần N" đúng mùa) → detail → chọn tập theo số tập + server
-  → trả về mảng stream { name, title, url, quality, type:"hls", headers }
+  → trả về mảng stream { name, title, url, quality, type:"hls"|"mp4", headers }
 ```
 
 Ràng buộc QuickJS đã xử lý: không `Buffer` (dùng `atob`), không `setTimeout`,

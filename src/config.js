@@ -89,9 +89,11 @@ const PROVIDERS = {
     referer: 'https://movie.chanxop.uk/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('chanxop') : true,
     proxy: false,
-    // Chỉ dùng nguồn con motchilltv; xem src/providers/chanxop.js
+    // Nguồn con của chanxop; xem src/providers/chanxop.js
     sources: [
-      { id: 'motchilltv', label: 'Motchill' }
+      { id: 'motchilltv', label: 'Motchill' },
+      // Yanhh3D: anime 3D, chỉ có section "Mới cập nhật"; play trả mp4 trực tiếp (fbcdn).
+      { id: 'yanhh3d', label: 'Yanhh3D', seriesOnly: true, allowDirectVideo: true }
     ]
   },
   xem20: {

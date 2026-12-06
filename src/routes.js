@@ -78,7 +78,8 @@ function shouldProxy(providerId) {
 
 function wrapProxy(stream, baseUrl) {
   const pid = stream._providerId;
-  if (stream.url && shouldProxy(pid)) {
+  // Chỉ wrap HLS thật; mp4 trực tiếp (yanhh3d) đi thẳng, không qua HLS proxy.
+  if (stream.url && shouldProxy(pid) && /^https?:\/\/[^\s]+\.m3u8(\?|$)/i.test(stream.url)) {
     const h = (stream.behaviorHints && stream.behaviorHints.proxyHeaders && stream.behaviorHints.proxyHeaders.request) || {};
     stream.url = `${baseUrl}/hls/manifest.m3u8?url=${b64e(stream.url)}&ref=${b64e(h.Referer || '')}&origin=${b64e(h.Origin || '')}`;
   }

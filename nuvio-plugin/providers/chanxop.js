@@ -6,8 +6,9 @@
  * File này là scraper ĐỘC LẬP (manifest: scrapers[].filename), không import file khác —
  * runtime QuickJS nạp thẳng từng file nên mọi helper đều nằm trong file này.
  *
- * Chỉ trả stream m3u8 (.m3u8) phát trực tiếp; nguồn chỉ có embed bị bỏ hoàn toàn.
- * Nhãn stream: "Chanxop · KKPhim", "Chanxop · Rophim", "Chanxop · Motchill".
+ * Chỉ trả link phát trực tiếp: m3u8 (HLS) hoặc mp4 (riêng yanhh3d trả fbcdn).
+ * Nguồn chỉ có embed bị bỏ hoàn toàn.
+ * Nhãn stream: "Chanxop · Motchill", "Chanxop · Yanhh3D".
  */
 
 var UA =
@@ -16,14 +17,16 @@ var UA =
 var CHANXOP_BASE = 'https://movie.chanxop.uk';
 var CHANXOP_REFERER = CHANXOP_BASE + '/';
 
-// Chỉ dùng nguồn con motchilltv (m3u8 qua proxy /api/motchilltv/hls/...).
-// Đã bỏ kkphim/rophim và các nguồn chỉ trả embed (nguonc, cobephim, yanhh3d).
+// motchilltv: m3u8 qua proxy /api/motchilltv/hls/...
+// yanhh3d: anime 3D, play trả mp4 trực tiếp (fbcdn) -> cần cờ allowDirectVideo.
+// Đã bỏ kkphim/rophim và các nguồn chỉ trả embed (nguonc, cobephim).
 var CHANXOP_SOURCES = [
-  { id: 'motchilltv', label: 'Motchill' }
+  { id: 'motchilltv', label: 'Motchill' },
+  { id: 'yanhh3d', label: 'Yanhh3D', allowDirectVideo: true }
 ];
 
 // Series quá dài trả payload vài trăm KB -> dễ đốt hết budget 60s của QuickJS.
-var CHANXOP_MAX_EPISODES = 400;
+var CHANXOP_MAX_EPISODES = 1200;
 
 /* ---------------- Helper chung ---------------- */
 
@@ -74,6 +77,18 @@ function qualityFromText(text, fallback) {
 // Chỉ chấp nhận link HLS thật; không bao giờ trả link phải mở bằng trình duyệt.
 function isHlsUrl(u) {
   return /^https?:\/\/[^\s]+\.m3u8(\?|$)/i.test(String(u || ''));
+}
+
+// yanhh3d trả mp4 trực tiếp trên CDN thay vì HLS.
+function isDirectVideo(u) {
+  return /^https?:\/\/[^\s]+\.(mp4|m4v|mkv)(\?|$)/i.test(String(u || ''));
+}
+
+function sourceAllowsDirect(sourceId) {
+  for (var i = 0; i < CHANXOP_SOURCES.length; i++) {
+    if (CHANXOP_SOURCES[i].id === sourceId) return !!CHANXOP_SOURCES[i].allowDirectVideo;
+  }
+  return false;
 }
 
 function seasonMarker(item) {
@@ -143,10 +158,11 @@ function makeStream(label, movieName, epLabel, audio, quality, url) {
     title: [epLabel, audio, quality].filter(Boolean).join(' • ') + (movieName ? ' • ' + movieName : ''),
     url: url,
     quality: quality || 'HD',
-    type: 'hls',
+    type: isHlsUrl(url) ? 'hls' : 'mp4',
     language: 'vi',
     provider: 'Chanxop · ' + label,
-    headers: { 'User-Agent': UA, Referer: CHANXOP_REFERER }
+    // mp4 fbcdn không cần Referer chanxop; chỉ gắn Referer cho HLS.
+    headers: isHlsUrl(url) ? { 'User-Agent': UA, Referer: CHANXOP_REFERER } : { 'User-Agent': UA }
   };
 }
 
@@ -218,9 +234,13 @@ async function chanxopResolvePlay(sourceId, fullLink) {
   if (!fullLink) return null;
   var data = await chanxopFetch('/api/play/get?episodeLink=' + encodeURIComponent(fullLink), sourceId);
   var arr = Object.prototype.toString.call(data) === '[object Array]' ? data : [];
+  var allowDirect = sourceAllowsDirect(sourceId);
   for (var i = 0; i < arr.length; i++) {
     var s = arr[i];
-    if (s && s.IsFrame === false && isHlsUrl(s.Link)) return String(s.Link);
+    if (!s || s.IsFrame !== false) continue;
+    var link = String(s.Link || '');
+    if (isHlsUrl(link)) return link;
+    if (allowDirect && isDirectVideo(link)) return link;
   }
   return null;
 }
@@ -323,8 +343,8 @@ async function chanxopSourceStreams(src, info, type, season, episode) {
 
       var url = isHlsUrl(ep.m3u8) ? ep.m3u8 : null;
       if (!url) url = await chanxopResolvePlay(src.id, ep.fullLink);
-      if (!isHlsUrl(url)) {
-        console.warn('Chanxop ' + src.id + ' [' + serverName + ']: khong co m3u8, bo qua');
+      if (!isHlsUrl(url) && !(src.allowDirectVideo && isDirectVideo(url))) {
+        console.warn('Chanxop ' + src.id + ' [' + serverName + ']: khong co link phat truc tiep, bo qua');
         continue;
       }
 
@@ -389,7 +409,8 @@ async function getStreams(tmdbId, mediaType, season, episode) {
     // Khử trùng lặp theo URL (nhiều nguồn có thể trỏ cùng một file trên CDN)
     var seen = {};
     streams = streams.filter(function (s) {
-      if (!s || !isHlsUrl(s.url) || seen[s.url]) return false;
+      if (!s || !s.url || seen[s.url]) return false;
+      if (!isHlsUrl(s.url) && !isDirectVideo(s.url)) return false;
       seen[s.url] = true;
       return true;
     });

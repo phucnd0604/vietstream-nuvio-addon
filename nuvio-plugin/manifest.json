@@ -21,7 +21,8 @@
         "vi"
       ],
       "formats": [
-        "hls"
+        "hls",
+        "mp4"
       ],
       "limited": false,
       "disabledPlatforms": [],

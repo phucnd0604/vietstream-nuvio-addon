@@ -6,12 +6,11 @@ const { PROVIDERS } = require('../config');
 
 // Nguồn Chanxop — aggregator movie.chanxop.uk.
 // Mỗi nguồn con là một namespace riêng, chọn bằng query + header "movie-source".
-// Chỉ trả stream m3u8 trực tiếp; nguồn con chỉ có embed bị bỏ qua.
-//   kkphim     -> m3u8 có sẵn trong FullLink
-//   rophim     -> m3u8 qua /api/play/get (IsFrame:false)
+// Chỉ trả link phát trực tiếp (m3u8 hoặc mp4); nguồn con chỉ có embed bị bỏ qua.
 //   motchilltv -> m3u8 qua proxy /api/motchilltv/hls/...
+//   yanhh3d    -> mp4 trực tiếp trên fbcdn (cờ allowDirectVideo)
 
-const MAX_EPISODES = 400;
+const MAX_EPISODES = 1200;
 
 function normSection(key) {
   return String(key || '')
@@ -19,6 +18,14 @@ function normSection(key) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+// "01~03/18 [4K]", "715/720" là tiến độ tập chứ không phải chất lượng.
+function qualityLabel(v) {
+  const s = String(v || '').trim();
+  if (!s) return undefined;
+  if (/^\d+\s*[~-]?\s*\d*\s*\/\s*\d+/.test(s)) return undefined;
+  return s;
 }
 
 function parseFullLink(full) {
@@ -42,6 +49,11 @@ function parseFullLink(full) {
 
 function isHls(url) {
   return /^https?:\/\/[^\s]+\.m3u8(\?|$)/i.test(String(url || ''));
+}
+
+// yanhh3d trả mp4 trực tiếp trên CDN thay vì HLS.
+function isDirectVideo(url) {
+  return /^https?:\/\/[^\s]+\.(mp4|m4v|mkv)(\?|$)/i.test(String(url || ''));
 }
 
 class ChanxopProvider extends BaseProvider {
@@ -120,7 +132,8 @@ class ChanxopProvider extends BaseProvider {
     if (!section) return [];
     const products = section.Products || [];
     const skip = parseInt(extra.skip, 10) || 0;
-    const seriesSection = ['series', 'hoathinh'].includes(normSection(section.Key));
+    const source = this.sources.find((s) => s.id === sourceId) || {};
+    const seriesSection = ['series', 'hoathinh'].includes(normSection(section.Key)) || !!source.seriesOnly;
     return products.slice(skip, skip + 24).map((p) => ({
       id: `${this.prefix}${sourceId}__${String(p.Link || '').split('/phim/')[1] || ''}`,
       type: p.item_type === 'series' || (p.item_type === undefined && seriesSection) ? 'series' : 'movie',
@@ -128,9 +141,27 @@ class ChanxopProvider extends BaseProvider {
       poster: p.Avatar,
       posterShape: 'poster',
       background: p.Banner || p.Avatar,
-      releaseInfo: [p.Quanlity, p.Year].filter(Boolean).join(' · ') || undefined,
+      releaseInfo: [qualityLabel(p.Quanlity), p.Year || undefined].filter(Boolean).join(' · ') || undefined,
       year: p.Year || undefined
     })).filter((m) => m.id && !m.id.endsWith('__'));
+  }
+
+  // yanhh3d trả movie.Name rỗng ở /api/movie/{slug}; lấy tên/poster từ section
+  // trang chủ (vài chục phim mới nhất) theo slug. Phim cũ hơn thì dùng slug.
+  async homeProducts(sourceId) {
+    const home = await cached(`cx:home:${sourceId}`, 10 * 60 * 1000, () => this.apiGet('/api/moviehomepage', sourceId));
+    const sections = Array.isArray(home) ? home : [];
+    const out = [];
+    for (const s of sections) for (const p of s.Products || []) out.push(p);
+    return out;
+  }
+
+  slugTitle(slug) {
+    return String(slug || '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   }
 
   async detail(compositeSlug) {
@@ -168,16 +199,32 @@ class ChanxopProvider extends BaseProvider {
         })
       }));
 
+      let name = d.movie.Name || d.movie.OtherName || '';
+      let poster = d.movie.Avatar;
+      let background = d.movie.Banner || d.movie.Avatar;
+      let year = d.movie.Year;
+      if (!name) {
+        const product = (await this.homeProducts(sourceId).catch(() => []))
+          .find((p) => String(p.Link || '').split('/phim/')[1] === slug);
+        if (product) {
+          name = product.Name || '';
+          poster = poster || product.Avatar;
+          background = background || product.Banner || product.Avatar;
+          year = year || product.Year;
+        }
+        if (!name) name = this.slugTitle(slug);
+      }
+
       return {
         slug: compositeSlug,
         sourceId,
-        name: d.movie.Name,
+        name,
         originalName: d.movie.OtherName,
-        year: d.movie.Year,
-        quality: d.movie.StatusTitle || 'HD',
+        year,
+        quality: d.movie.Quanlity || d.movie.StatusTitle || 'HD',
         lang: d.movie.StatusTMText || 'Vietsub',
-        poster: d.movie.Avatar,
-        background: d.movie.Banner || d.movie.Avatar,
+        poster,
+        background,
         description: d.movie.Description || '',
         type: isSeries ? 'series' : 'movie',
         videos: isSeries ? this.videosFromServers(servers, `${this.prefix}${compositeSlug}`) : undefined,
@@ -188,11 +235,16 @@ class ChanxopProvider extends BaseProvider {
 
   async resolvePlay(sourceId, fullLink) {
     if (!fullLink) return null;
-    return cached(`cx:play:${fullLink}`, 30 * 60 * 1000, async () => {
+    const source = this.sources.find((s) => s.id === sourceId) || {};
+    return cached(`cx:play:${sourceId}:${fullLink}`, 30 * 60 * 1000, async () => {
       const data = await this.apiGet(`/api/play/get?episodeLink=${encodeURIComponent(fullLink)}`, sourceId);
       const arr = Array.isArray(data) ? data : [];
       for (const s of arr) {
-        if (s && s.IsFrame === false && isHls(s.Link)) return String(s.Link);
+        if (!s || s.IsFrame !== false) continue;
+        const link = String(s.Link || '');
+        if (isHls(link)) return link;
+        // Chỉ nguồn được bật cờ mới nhận mp4 trực tiếp (yanhh3d trả fbcdn).
+        if (source.allowDirectVideo && isDirectVideo(link)) return link;
       }
       return null;
     });
@@ -212,7 +264,8 @@ class ChanxopProvider extends BaseProvider {
   async streamsFromSlug(compositeSlug, type, season, episode) {
     const d = await this.detail(compositeSlug);
     if (!d) return [];
-    const label = (this.sources.find((s) => s.id === d.sourceId) || {}).label || d.sourceId;
+    const source = this.sources.find((s) => s.id === d.sourceId) || {};
+    const label = source.label || d.sourceId;
     const isSeries = type === 'series' || d.type === 'series';
     const epNum = isSeries ? (parseInt(episode, 10) || 1) : null;
     const streams = [];
@@ -223,7 +276,7 @@ class ChanxopProvider extends BaseProvider {
       if (!ep) continue;
       let url = isHls(ep.m3u8) ? ep.m3u8 : null;
       if (!url) url = await this.resolvePlay(d.sourceId, ep.fullLink);
-      if (!isHls(url)) continue;
+      if (!isHls(url) && !(source.allowDirectVideo && isDirectVideo(url))) continue;
       streams.push(this.mkStream(
         label,
         d.name,
