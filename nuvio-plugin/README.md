@@ -31,7 +31,7 @@ không cần server riêng:
 **Cách 1 — qua domain của bạn (khuyên dùng, không phụ thuộc GitHub):**
 
 ```
-https://<ten-service>.onrender.com/nuvio-plugin/manifest.json
+https://nuvio-vietstream.chanxop.uk/nuvio-plugin/manifest.json
 ```
 
 (Addon server tự host plugin ở đường dẫn này — thay bằng URL Render thật của bạn.)

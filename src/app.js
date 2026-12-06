@@ -1,6 +1,6 @@
 'use strict';
 
-// Một chỗ duy nhất dựng app Express. Node (server.js) và Workers (worker.js) đều dùng hàm này,
+// Một chỗ duy nhất dựng app Express. Node (server.js) và Workers (src/worker.mjs) đều dùng hàm này,
 // để middleware thêm sau này không lặng lẽ chỉ có trên một đích.
 const express = require('express');
 const cors = require('cors');
