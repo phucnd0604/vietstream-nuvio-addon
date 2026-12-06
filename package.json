@@ -1,7 +1,7 @@
 {
   "name": "vietstream-nuvio-addon",
   "version": "1.1.0",
-  "description": "Nuvio/Stremio addon tổng hợp luồng phim Việt: KKphim, K20, Xem20, OPhim, NguonC, Phim4K, Tophim, VnStream (Vietsub / Lồng tiếng / Thuyết minh)",
+  "description": "Nuvio/Stremio addon tổng hợp luồng phim Việt: KKphim, OPhim, NguonC, Phim4K, VnStream, Chanxop (Vietsub / Lồng tiếng / Thuyết minh). Chạy trên Cloudflare Workers hoặc Node.",
   "main": "server.js",
   "private": true,
   "type": "commonjs",
@@ -11,13 +11,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "gen:plugin": "node scripts/gen-plugin-assets.mjs",
+    "build:worker": "node scripts/gen-plugin-assets.mjs && node scripts/build-worker.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
-    "cheerio": "^1.0.0",
     "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "fetch-cookie": "^3.1.0",
-    "tough-cookie": "^5.1.2"
+    "express": "^4.21.2"
   }
 }

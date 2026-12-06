@@ -1,7 +1,7 @@
 {
   "name": "VietStream — Phim Việt",
   "version": "1.2.0",
-  "description": "Plugin nguồn phim Việt cho Nuvio: Chanxop (KKphim · Rophim · Motchill) và VietStream (Phim4K) — chỉ trả stream m3u8 trực tiếp, không mở URL ngoài.",
+  "description": "Plugin nguồn phim Việt cho Nuvio: Chanxop (Motchill · Yanhh3D) và VietStream (KKphim · NguonC · Phim4K · VnStream · OPhim) — chỉ trả stream m3u8 trực tiếp, không mở URL ngoài.",
   "author": "henryhnguy",
   "scrapers": [
     {
@@ -30,9 +30,9 @@
     },
     {
       "id": "vietstream",
-      "name": "VietStream (KKphim · Tophim/Motchill · NguonC · Phim4K · VnStream · OPhim)",
-      "description": "6 nguồn cũ giữ nguyên: KKphim (phimapi.com), Tophim — nhà Motchill/PhimMoi (tophim.top), NguonC (phim.nguonc.com), Phim4K (vsmov.com), VnStream (cobephim.biz), OPhim (ophim.live). Hỗ trợ Vietsub, Lồng tiếng, Thuyết minh. Nguồn nào chết tự bỏ qua.",
-      "version": "1.0.0",
+      "name": "VietStream (KKphim · NguonC · Phim4K · VnStream · OPhim)",
+      "description": "5 nguồn: KKphim (phimapi.com), NguonC (phim.nguonc.com), Phim4K (vsmov.com), VnStream (cobephim.biz), OPhim (ophim.live). Hỗ trợ Vietsub, Lồng tiếng, Thuyết minh. Nguồn nào chết tự bỏ qua.",
+      "version": "1.1.0",
       "author": "henryhnguy",
       "supportedTypes": [
         "movie",

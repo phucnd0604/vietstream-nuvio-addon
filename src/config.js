@@ -40,7 +40,7 @@ const PROVIDERS = {
     siteUrl: 'https://phim.nguonc.com',
     referer: 'https://phim.nguonc.com/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('nguonc') : true,
-    // Link StreamC của NguonC cần Referer → mặc định đi qua HLS proxy của addon
+    // Nguồn này cần Referer cho link StreamC → đủ điều kiện cho "*"
     proxy: true
   },
   vnstream: {
@@ -63,24 +63,6 @@ const PROVIDERS = {
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('phim4k') : true,
     proxy: false
   },
-  tophim: {
-    id: 'tophim',
-    name: 'Tophim (Motchill)',
-    prefix: 'tp_',
-    apiUrl: process.env.TOPHIM_API_URL || 'https://tophim.top',
-    referer: 'https://tophim.top/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('tophim') : true,
-    proxy: false
-  },
-  k20: {
-    id: 'k20',
-    name: 'K20',
-    prefix: 'k20_',
-    apiUrl: process.env.K20_API_URL || 'https://sc.k-20.xyz',
-    referer: 'https://sc.k-20.xyz/',
-    enabled: ENABLED_LIST ? ENABLED_LIST.includes('k20') : true,
-    proxy: false
-  },
   chanxop: {
     id: 'chanxop',
     name: 'Chanxop',
@@ -88,7 +70,6 @@ const PROVIDERS = {
     apiUrl: process.env.CHANXOP_API_URL || 'https://movie.chanxop.uk',
     referer: 'https://movie.chanxop.uk/',
     enabled: ENABLED_LIST ? ENABLED_LIST.includes('chanxop') : true,
-    proxy: false,
     // Nguồn con của chanxop; xem src/providers/chanxop.js
     sources: [
       { id: 'motchilltv', label: 'Motchill' },
@@ -96,22 +77,6 @@ const PROVIDERS = {
       { id: 'yanhh3d', label: 'Yanhh3D', seriesOnly: true, allowDirectVideo: true }
     ]
   },
-  xem20: {
-    id: 'xem20',
-    name: 'Xem20',
-    prefix: 'x20_',
-    apiUrl: process.env.XEM20_SITE_URL || 'https://xem20.net',
-    referer: `${process.env.XEM20_SITE_URL || 'https://xem20.net'}/`,
-    login: process.env.XEM20_LOGIN || '',
-    password: process.env.XEM20_PASSWORD || '',
-    enabled: !!(process.env.XEM20_LOGIN && process.env.XEM20_PASSWORD) &&
-      (ENABLED_LIST ? ENABLED_LIST.includes('xem20') : true),
-    proxy: false,
-    authTimeout: parseInt(process.env.XEM20_AUTH_TIMEOUT, 10) || 12000,
-    searchTimeout: parseInt(process.env.XEM20_SEARCH_TIMEOUT, 10) || 8000,
-    detailTimeout: parseInt(process.env.XEM20_DETAIL_TIMEOUT, 10) || 10000,
-    streamTimeout: parseInt(process.env.XEM20_STREAM_TIMEOUT, 10) || 12000
-  }
 };
 
 const CONFIG = {
@@ -122,14 +87,17 @@ const CONFIG = {
   userAgent:
     process.env.USER_AGENT ||
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  // Danh sách nguồn được bọc qua HLS proxy của addon ("*" = tất cả, "none" = không nguồn nào)
-  proxyProviders: csv('PROXY_PROVIDERS', ['nguonc']),
+  // Danh sách nguồn được bọc qua HLS proxy. Chọn tay theo id thì mọi nguồn đều được;
+  // "*" chỉ mở tới nguồn khai `proxy: true`; "none" = không nguồn nào.
+  // Mặc định rỗng: video đi thẳng từ CDN về player, không qua hạ tầng của addon
+  // (trên Cloudflare Workers, video đi qua Workers sẽ vướng chính sách phát video).
+  proxyProviders: csv('PROXY_PROVIDERS', []),
   manifest: {
     id: 'community.vietstream',
     version: process.env.VERSION || '1.1.0',
     name: 'VietStream · Phim Việt',
     description:
-      'Xem phim Việt đa nguồn: KKphim, K20, Xem20 (tùy chọn), OPhim, NguonC, Phim4K, Tophim, VnStream — Vietsub, Lồng tiếng, Thuyết minh. Tương thích Nuvio & Stremio.'
+      'Xem phim Việt đa nguồn — Vietsub, Lồng tiếng, Thuyết minh. Tương thích Nuvio & Stremio.'
   }
 };
 

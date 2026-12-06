@@ -8,7 +8,6 @@ không cần server riêng:
 |---|---|---|
 | **Chanxop** (aggregator) | `movie.chanxop.uk` | Gộp nhiều nguồn; mỗi nguồn con hiện thành **một nhãn riêng**: `Chanxop · Motchill`, `Chanxop · Yanhh3D`. Chọn nguồn bằng `movie-source`. |
 | KKphim | `phimapi.com` | m3u8 trực tiếp, Vietsub / Lồng tiếng / Thuyết minh |
-| Tophim (Motchill) | `tophim.top` | Nhà Motchill/PhimMoi còn sống; slug theo TMDB ID nên tra cực nhanh |
 | NguonC | `phim.nguonc.com/api` | m3u8 trực tiếp hoặc tự giải mã link StreamC |
 | Phim4K | `vsmov.com/api` | tự giải mã embed → `master.m3u8` |
 | OPhim | `ophim.live` (đổi được) | domain chết sẽ tự bỏ qua |
@@ -21,22 +20,21 @@ không cần server riêng:
 > `yanhh3d` (anime 3D, mp4 trực tiếp trên fbcdn — bật cờ `allowDirectVideo`). Các nguồn còn lại bị loại:
 > `kkphim`/`rophim` (đã bỏ), `nguonc` (chỉ StreamC embed), `cobephim` (không giải được link).
 
-> ℹ️ **Hai scraper độc lập:** `chanxop` (mới, file `providers/chanxop.js`) và `vietstream` (giữ nguyên
-> 6 nguồn cũ, **không sửa một dòng nào**). Vì Chanxop cũng phủ KKphim, cùng một phim có thể hiện cả
+> ℹ️ **Hai scraper độc lập:** `chanxop` (file `providers/chanxop.js`) và `vietstream`
+> (5 nguồn còn sống). Vì Chanxop cũng phủ KKphim, cùng một phim có thể hiện cả
 > `VietStream · KKPhim` và `Chanxop · KKPhim` — trùng lặp là chủ ý; muốn gọn thì tắt bớt một scraper.
 
-> ℹ️ Motchill/PhimVui cũ đã chết domain (đã kiểm tra) — Tophim là nhánh còn sống của cùng hệ nhà.
-> Khi Motchill ra domain mới cùng CMS: sửa biến `site` trong hàm `tophimStreams()`.
+> ℹ️ Motchill/PhimVui và Tophim đã chết domain (kiểm tra 2026-12) nên bị gỡ khỏi plugin.
 
 ## 🔗 URL cài plugin
 
-**Cách 1 — qua Render của bạn (khuyên dùng, không phụ thuộc GitHub):**
+**Cách 1 — qua domain của bạn (khuyên dùng, không phụ thuộc GitHub):**
 
 ```
-https://<ten-service>.onrender.com/nuvio-plugin/manifest.json
+https://nuvio-vietstream.chanxop.uk/nuvio-plugin/manifest.json
 ```
 
-(Addon server tự host plugin ở đường dẫn này — thay bằng URL Render thật của bạn.)
+(Addon server tự host plugin ở đường dẫn này — dùng đúng domain production hiện hành.)
 
 **Cách 2 — GitHub raw (dự phòng):**
 
@@ -76,7 +74,7 @@ https://raw.githubusercontent.com/henryhnguy/vietstream-nuvio-addon/main/nuvio-p
 
 ## ⚙️ Tắt / bật từng nguồn
 
-Plugin đọc biến settings `disable` (mảng id nguồn: `kkphim`, `tophim`, `nguonc`, `phim4k`, `ophim`, `vnstream`).
+Plugin đọc biến settings `disable` (mảng id nguồn: `kkphim`, `nguonc`, `phim4k`, `ophim`, `vnstream`).
 Ví dụ tắt OPhim và VnStream:
 
 ```json

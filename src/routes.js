@@ -1,39 +1,50 @@
 'use strict';
 
 const express = require('express');
-const path = require('node:path');
-const fs = require('node:fs');
 const { CONFIG, PROVIDERS } = require('./config');
 const cinemeta = require('./cinemeta');
 const { cached, getJson } = require('./utils');
 const { router: hlsRouter, getBaseUrl, b64e } = require('./hls-proxy');
 const { buildManifest, enabledProviders } = require('./manifest');
+const proxyPolicy = require('./proxy-policy');
 
 // ---------- Khởi tạo provider ----------
-const CTORS = {
-  kkphim: 'KKphimProvider',
-  ophim: 'OphimProvider',
-  nguonc: 'NguoncProvider',
-  vnstream: 'VnstreamProvider',
-  phim4k: 'Phim4kProvider',
-  tophim: 'TophimProvider',
-  k20: 'K20Provider',
-  xem20: 'Xem20Provider',
-  chanxop: 'ChanxopProvider'
+// Bảng tĩnh: Workers không hỗ trợ require động, nên nguồn mới phải khai báo ở đây.
+// Mỗi mục gộp module và tên lớp — trước đây là hai map song song, thêm nguồn phải sửa cả hai.
+// Giữ tham chiếu lớp thật: nếu để tên lớp dưới dạng chuỗi, gõ sai một ký tự là nguồn
+// biến mất im lặng (catalog vẫn niêm yết, meta trả rỗng) mà không test nào bắt.
+const PROVIDER_MODULES = {
+  kkphim: { provider: require('./providers/kkphim').KKphimProvider },
+  ophim: { provider: require('./providers/ophim').OphimProvider },
+  nguonc: { provider: require('./providers/nguonc').NguoncProvider },
+  vnstream: { provider: require('./providers/vnstream').VnstreamProvider },
+  phim4k: { provider: require('./providers/phim4k').Phim4kProvider },
+  chanxop: { provider: require('./providers/chanxop').ChanxopProvider }
 };
 
 const providers = {};
 for (const cfg of enabledProviders()) {
+  const entry = PROVIDER_MODULES[cfg.id];
+  if (!entry) {
+    console.warn(`[init] Nguồn ${cfg.id} chưa khai báo trong PROVIDER_MODULES`);
+    continue;
+  }
   try {
-    const mod = require(`./providers/${cfg.id}`);
-    providers[cfg.id] = new mod[CTORS[cfg.id]](cfg);
+    providers[cfg.id] = new entry.provider(cfg);
   } catch (e) {
     console.warn(`[init] Không tải được nguồn ${cfg.id}:`, e.message);
   }
 }
 
 const router = express.Router();
-router.use(hlsRouter);
+
+// Chỉ mount /hls khi có ít nhất một nguồn THỰC SỰ đi qua proxy. Mặc định danh sách rỗng thì route
+// không tồn tại — nếu không, bất kỳ ai biết đường dẫn cũng dùng addon làm relay video, đúng thứ
+// spec nói phải tránh để video không đi qua hạ tầng (và qua Cloudflare trên Workers).
+const anyProxyEnabled = enabledProviders().some((p) =>
+  proxyPolicy.shouldProxy(p.id, PROVIDERS, CONFIG.proxyProviders)
+);
+if (anyProxyEnabled) router.use(hlsRouter);
 
 // ---------- Helpers ----------
 
@@ -69,11 +80,7 @@ function parseExtra(str) {
 }
 
 function shouldProxy(providerId) {
-  const cfg = PROVIDERS[providerId];
-  if (!cfg || !cfg.proxy) return false;
-  const list = CONFIG.proxyProviders;
-  if (list.includes('none')) return false;
-  return list.includes('*') || list.includes(providerId);
+  return proxyPolicy.shouldProxy(providerId, PROVIDERS, CONFIG.proxyProviders);
 }
 
 function wrapProxy(stream, baseUrl) {
@@ -121,27 +128,36 @@ router.get('/logo.svg', (req, res) => {
 
 // ---------- Host plugin Nuvio trên chính server này ----------
 // (tránh phụ thuộc raw.githubusercontent.com — hay bị chặn ở Việt Nam)
-const PLUGIN_DIR = path.join(__dirname, '..', 'nuvio-plugin');
+// Manifest và logo được đóng gói cùng bundle: Workers không có hệ thống tệp.
+const PLUGIN_ASSETS = require('./plugin-assets.generated');
+const PLUGIN_MANIFEST = PLUGIN_ASSETS.manifest;
+const PLUGIN_LOGO = PLUGIN_ASSETS.logo;
+
+router.get('/nuvio-plugin/logo.svg', (req, res) => {
+  res.type('image/svg+xml').send(PLUGIN_LOGO);
+});
+
+// Plugin Nuvio tải từng file scraper theo manifest; thiếu route này là cài plugin hỏng.
+router.get('/nuvio-plugin/providers/:file', (req, res) => {
+  if (!Object.hasOwn(PLUGIN_ASSETS.providers, req.params.file)) return res.status(404).type('text/plain').send('not found');
+  const source = PLUGIN_ASSETS.providers[req.params.file];
+  if (!source) return res.status(404).type('text/plain').send('not found');
+  res.type('application/javascript').send(source);
+});
 
 router.get('/nuvio-plugin/manifest.json', (req, res) => {
   const base = getBaseUrl(req);
-  try {
-    const m = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'manifest.json'), 'utf8'));
-    (m.scrapers || []).forEach((s) => {
-      if (s.logo) s.logo = `${base}/nuvio-plugin/logo.svg`;
-    });
-    res.json(m);
-  } catch (e) {
-    res.status(500).json({ err: 'plugin manifest missing' });
-  }
+  const m = JSON.parse(JSON.stringify(PLUGIN_MANIFEST));
+  (m.scrapers || []).forEach((s) => {
+    if (s.logo) s.logo = `${base}/nuvio-plugin/logo.svg`;
+  });
+  res.json(m);
 });
-
-router.use('/nuvio-plugin', express.static(PLUGIN_DIR));
 
 router.get('/', (req, res) => {
   const base = getBaseUrl(req);
   const rows = Object.values(providers)
-    .map((p) => `<li><b>${p.name}</b> <code>${p.cfg.apiUrl}</code>${p.cfg.proxy ? ' (qua proxy)' : ''}</li>`)
+    .map((p) => `<li><b>${p.name}</b> <code>${p.cfg.apiUrl}</code>${proxyPolicy.shouldProxy(p.id, PROVIDERS, CONFIG.proxyProviders) ? ' (qua proxy)' : ''}</li>`)
     .join('');
   res.type('html').send(
     `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>VietStream Addon</title>
@@ -253,3 +269,5 @@ router.get('/meta/:type/:id.json', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.PROVIDER_MODULES = PROVIDER_MODULES;
+module.exports.PLUGIN_ASSETS = PLUGIN_ASSETS;

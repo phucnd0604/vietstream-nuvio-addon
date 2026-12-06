@@ -1,7 +1,7 @@
 'use strict';
 
 const BaseProvider = require('./base');
-const { cached, detectAudio, qualityFromText, parseEpNum } = require('../utils');
+const { cached, detectAudio, qualityFromText, parseEpNum, needsReadyFlag } = require('../utils');
 const { PROVIDERS } = require('../config');
 
 // Nguồn Chanxop — aggregator movie.chanxop.uk.
@@ -265,7 +265,8 @@ class ChanxopProvider extends BaseProvider {
       name: `Chanxop · ${label}\n${quality || 'HD'} · ${audio || 'Vietsub'}`,
       title: [epLabel, movieName].filter(Boolean).join(' • '),
       url,
-      behaviorHints: { notWebReady: false }
+      // Cùng một quy tắc với lớp nền (utils.needsReadyFlag), để hai đường ra không lệch nhau.
+      behaviorHints: { notWebReady: needsReadyFlag(url, null) }
     };
     Object.defineProperty(stream, '_providerId', { value: this.id, enumerable: false });
     return stream;

@@ -8,7 +8,8 @@ const {
   audioKey,
   qualityFromText,
   mapImageUrl,
-  extractUrlParam
+  extractUrlParam,
+  needsReadyFlag
 } = require('../utils');
 
 /**
@@ -107,7 +108,8 @@ class BaseProvider {
       name: `${this.name}\n${q} · ${audio || 'Vietsub'}`,
       title: [epLabel, movieName].filter(Boolean).join(' • '),
       behaviorHints: {
-        notWebReady: false,
+        // Một quy tắc duy nhất: header cần player gửi, URL không https, hoặc không phải MP4.
+        notWebReady: needsReadyFlag(url, headers),
         bingeGroup: `${this.id}-${audioKey(audio || 'vietsub')}`
       }
     };

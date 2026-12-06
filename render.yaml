@@ -12,14 +12,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Tuỳ chọn: bật một tập nguồn cụ thể — Xem20 cần thêm hai secret bên dưới.
+      # Tuỳ chọn: bật một tập nguồn cụ thể.
       # - key: PROVIDERS
-      #   value: kkphim,k20,xem20,nguonc,phim4k,tophim,vnstream,ophim
+      #   value: kkphim,nguonc,phim4k,vnstream,ophim,chanxop
       # - key: PROXY_PROVIDERS
       #   value: nguonc
-      # Đặt hai giá trị Xem20 bằng Render Dashboard → Environment → Add Secret.
       # Không ghi credential thật vào file này.
-      # - key: XEM20_LOGIN
-      #   sync: false
-      # - key: XEM20_PASSWORD
-      #   sync: false
