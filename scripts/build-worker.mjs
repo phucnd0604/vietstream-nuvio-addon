@@ -3,10 +3,7 @@
 //  2. inject createRequire (depd gọi require("path") động trong bundle ESM)
 import * as esbuild from 'esbuild';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-// fileURLToPath thay cho import.meta.dirname: repo hứa Node >= 18, mà import.meta.dirname cần 20.11.
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { root } from './lib/root.mjs';
 
 const stubIconv = {
   name: 'stub-iconv-lite',
@@ -19,7 +16,7 @@ const stubIconv = {
 
 try {
   const result = await esbuild.build({
-    entryPoints: [path.join(root, 'src', 'worker.js')],
+    entryPoints: [path.join(root, 'src', 'worker.mjs')],
     bundle: true,
     format: 'esm',
     platform: 'node',

@@ -90,6 +90,7 @@
 - `GET /stream/series/tt0944947:1:1.json` → **21 subrequest**, 2,7 giây, trả 4 stream. — cùng script
 - `GET /catalog/movie/kkphim-phim-le.json` và `.../search=matrix.json` → **1 subrequest** mỗi cái. — cùng script
 - **Sau khi gỡ Xem20, k20, tophim** (vòng sửa review, 2026-12-06): `GET /stream/movie/tt0133093.json` → **15 subrequest** (đếm cả hop redirect), trả 4 stream. — `test/subrequest-budget.test.js`, in ra con số mỗi lần chạy `npm test`
+- **Độ trễ sau khi gỡ nguồn** (cùng ngày, `wrangler dev` local): `/stream/movie/tt0133093.json` → 7.422 ms lần đầu, 567 ms và 407 ms các lần sau; trả 4 stream. Prototype trước đó là 13,4 giây — con số đó không còn. — đo trực tiếp trên runtime Workers
 - Một request `/stream` fan-out ra toàn bộ 8 nguồn cộng 1 lần Cinemeta. — `src/routes.js:173-183`
 - Proxy HLS mặc định chỉ bật cho `nguonc`; mp4 đi thẳng; stream đã tự gắn `behaviorHints.proxyHeaders` để player mang Referer. — `src/config.js:126`, `src/routes.js:71-87`, `src/providers/base.js:122`
 - Cache là `Map` trong RAM theo tiến trình. — `src/utils.js:127-145`
